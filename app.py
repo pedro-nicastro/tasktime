@@ -4,10 +4,13 @@ from datetime import timedelta
 import traceback;
 from flask import Flask, render_template, request, redirect, url_for, make_response;
 import firebase_admin;
-from firebase_admin import credentials, auth;
+from firebase_admin import credentials, auth, db;
 
 app = Flask(__name__)
-firebase_admin.initialize_app(credentials.Certificate("serviceAccountKey.json"))
+firebase_admin.initialize_app(
+  credentials.Certificate("serviceAccountKey.json"),
+  {'databaseURL': 'https://nrhours-d92cf-default-rtdb.firebaseio.com'}
+)
 @app.route('/')
 def index():
   return render_template('index.html', nome='login');
@@ -17,29 +20,39 @@ def register():
   return render_template('register.html')
 @app.route('/api/register', methods=['POST'])
 def api_register():
-  data = request.json
+  data = request.get_json(silent=True) or {}
+  if not isinstance(data, dict):
+    return {'error': 'Dados de cadastro inválidos.'}, 400
   name = data.get('name')
   email = data.get('email')
   password = data.get('password')
-  print(f'Nome: {name}, Email: {email}, Senha: {password}')
-  if not name or not email or not len(password) >= 6:
-    print('Erro: preencha todos os campos corretamente')
-    return {'error': 'preencha todos os campos corretamente'}
+  if not isinstance(name, str) or not name.strip() or not isinstance(email, str) or not email.strip() or not isinstance(password, str) or not password:
+    return {'error': 'Preencha todos os campos.'}, 400
+  if len(password) < 6:
+    return {'error': 'A senha precisa ter pelo menos 6 caracteres.'}, 400
   try:
     user = auth.create_user(
       email=email,
       password=password,
       display_name=name
     )
+  except auth.EmailAlreadyExistsError:
+    return {'error': 'Já existe uma conta cadastrada com esse e-mail.'}, 409
+  except ValueError:
+    return {'error': 'Confira o e-mail e a senha informados.'}, 400
+  except Exception:
+    app.logger.exception('Erro ao criar usuário no Firebase Authentication')
+    return {'error': 'Não foi possível criar a conta agora. Tente novamente.'}, 500
+
+  try:
     db.reference(f'users/{user.uid}').set({
       'name': name,
       'email': email
     })
-    print(f'Usuário criado com sucesso: {user.uid}')
-    return {'success': True, 'uid': user.uid}
-  except Exception as e:
-    print(f'Erro ao criar usuário: {e}')
-    return {'error': 'erro ao criar usuário'}
+  except Exception:
+    app.logger.exception('Usuário criado, mas não foi possível salvar o perfil no Realtime Database')
+    return {'error': 'A conta foi criada, mas não foi possível salvar o perfil. Procure o suporte.'}, 500
+  return {'success': True, 'uid': user.uid}, 201
   
 @app.route('/session', methods=['POST'])
 def make_session():
