@@ -265,6 +265,9 @@ a:focus-visible {
   color: #849195;
   font-size: 11px;
 }
+#erro {
+  color: #c62828;
+}
 .security-note span {
   color: var(--teal);
   font-size: 10px;
