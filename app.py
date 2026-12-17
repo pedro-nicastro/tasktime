@@ -1,7 +1,8 @@
 import os;
 import sys;
-from datetime import timedelta;
-from flask import Flask, render_template, request, redirect, url_for;
+from datetime import timedelta
+import traceback;
+from flask import Flask, render_template, request, redirect, url_for, make_response;
 import firebase_admin;
 from firebase_admin import credentials, auth;
 
@@ -20,7 +21,9 @@ def api_register():
   name = data.get('name')
   email = data.get('email')
   password = data.get('password')
+  print(f'Nome: {name}, Email: {email}, Senha: {password}')
   if not name or not email or not len(password) >= 6:
+    print('Erro: preencha todos os campos corretamente')
     return {'error': 'preencha todos os campos corretamente'}
   try:
     user = auth.create_user(
@@ -32,11 +35,12 @@ def api_register():
       'name': name,
       'email': email
     })
+    print(f'Usuário criado com sucesso: {user.uid}')
     return {'success': True, 'uid': user.uid}
-  except Exception:
+  except Exception as e:
+    print(f'Erro ao criar usuário: {e}')
     return {'error': 'erro ao criar usuário'}
   
-
 @app.route('/session', methods=['POST'])
 def make_session():
   data = request.get_json(silent=True) or {}
@@ -55,7 +59,7 @@ def make_session():
     max_age=30 * 60,
     secure=False,
     httponly=True,
-    samelsite='Lax'
+    samesite='Lax'
   )
   return answer
 @app.route('/painel')
