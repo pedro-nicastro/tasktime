@@ -15,11 +15,11 @@
       <span class="workspace-brand-mark" aria-hidden="true">TT</span>
       <span>Timetask</span>
     </a>
-   <!--  <div class="workspace-header-actions"> -->
-      <div class="workspace-account">
-        <span class="account-avatar" aria-hidden="true">{{ (user.display_name or user.email or 'U')[0]|upper }}</span>
-        <span class="account-name">{{ user.display_name or user.email or 'Usuário' }}</span>
-      </div>
+    <!--  <div class="workspace-header-actions"> -->
+    <div class="workspace-account">
+      <span class="account-avatar" aria-hidden="true">{{ (user.display_name or user.email or 'U')[0]|upper }}</span>
+      <span class="account-name">{{ user.display_name or user.email or 'Usuário' }}</span>
+    </div>
     <!--   <button type="button" id="logout-button">Sair</button> -->
     <!-- </div> -->
   </header>
@@ -130,19 +130,24 @@
       </div>
       <span class="task-total-count" id="project-task-count">0 tarefas</span>
     </section>
-
-    <section class="project-status-control" aria-label="Alterar status do projeto">
-      <label for="project-status-select">Status do projeto</label>
-      <select id="project-status-select">
-        <option value="ideas">Ideias</option>
-        <option value="planned">Planejados</option>
-        <option value="progress">Em andamento</option>
-        <option value="done">Concluídos</option>
-      </select>
-      <button class="primary-action" id="save-project-status" type="button">Salvar status</button>
-      <p class="dialog-error" id="project-status-error" role="alert" hidden></p>
+    <section class="project-controls" id="project-controls" aria-label="Controles do projeto">
+      <section class="project-status-control" aria-label="Alterar status do projeto">
+        <label for="project-status-select">Status do projeto</label>
+        <select id="project-status-select">
+          <option value="ideas">Ideias</option>
+          <option value="planned">Planejados</option>
+          <option value="progress">Em andamento</option>
+          <option value="done">Concluídos</option>
+        </select>
+        <button class="primary-action" id="save-project-status" type="button">Salvar status</button>
+        <p class="dialog-error" id="project-status-error" role="alert" hidden></p>
+      </section>
+      <section class="project-delete" aria-label="Excluir projeto">
+        <p>Deseja excluir este projeto?</p>
+        <button class="primary-action" id="delete-project-button" type="button">Excluir projeto</button>
+        <p class="dialog-error" id="project-delete-error" role="alert" hidden></p>
+      </section>
     </section>
-
     <section class="task-entry-section" aria-labelledby="task-entry-title">
       <h3 id="task-entry-title">Registrar o trabalho do dia</h3>
       <form id="task-form" class="task-form">
@@ -385,16 +390,35 @@
       }
     }
 
-    function deleteProject(projectId) {
+    async function deleteProject(projectId) {
+      if (!projectId) return;
+      const button = document.getElementById("delete-project-button");
+      const error = document.getElementById("project-delete-error");
+      error.hidden = true;
+
+      if (!window.confirm("Excluir este projeto e todas as tarefas registradas nele?")) return;
+
+      button.disabled = true;
+      try {
+        await apiRequest("/api/projects/" + encodeURIComponent(projectId), { method: "DELETE" });
+        feedback.textContent = "Projeto excluído.";
+        projectDialog.close();
+        activeProjectId = null;
+        await loadProjects();
+      } catch (requestError) {
+        error.textContent = requestError.message;
+        error.hidden = false;
+      } finally {
+        button.disabled = false;
+      }
     }
 
     function logout() {
     }
 
-    /* document.getElementById("logout-button").addEventListener("click", logout);
     document.getElementById("delete-project-button").addEventListener("click", () => {
       deleteProject(activeProjectId);
-    }); */
+    });
 
     document.getElementById("save-project-status").addEventListener("click", async () => {
       if (!activeProjectId) return;
