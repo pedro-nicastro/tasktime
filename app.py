@@ -167,7 +167,7 @@ def api_projects():
     app.logger.exception('Não foi possível criar o projeto.')
     return {'error': 'Não foi possível criar o projeto.'}
 
-@app.route('/api/projects/<project_id>', methods=['GET', 'PATCH'])
+@app.route('/api/projects/<project_id>', methods=['GET', 'PATCH', 'DELETE'])
 def api_project(project_id):
   user = current_session_user()
   if not user:
@@ -188,6 +188,16 @@ def api_project(project_id):
     except Exception:
       app.logger.exception('Não foi possível atualizar o status do projeto.')
       return {'error': 'Não foi possível atualizar o status do projeto.'}
+  if request.method == 'DELETE':
+    project_ref = db.reference(f'projects/{user["uid"]}/{project_id}')
+    try:
+      if not isinstance(project_ref.get(), dict):
+        return {'error': 'Projeto não encontrado'}
+      project_ref.delete()
+      return {'message': 'Projeto excluído com sucesso'}
+    except Exception:
+      app.logger.exception('Não foi possível excluir o projeto.')
+      return {'error': 'Não foi possível excluir o projeto.'}
   try:
     project = db.reference(f'projects/{user["uid"]}/{project_id}').get()
   except Exception:
