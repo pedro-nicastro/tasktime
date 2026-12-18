@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="pt-BR">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,6 +8,7 @@
   <title>Projetos | Timetask</title>
   <link rel="stylesheet" href="/static/styles/style.css">
 </head>
+
 <body class="workpanel-page">
   <header class="workspace-header">
     <a class="workspace-brand" href="/workpanel" aria-label="Timetask, painel de projetos">
@@ -208,6 +210,8 @@
     function createProjectCard(project, index) {
       const card = document.createElement("article");
       card.className = "project-card " + noteColors[index % noteColors.length];
+      card.draggable = true;
+      card.dataset.projectId = project.id;
 
       const topline = document.createElement("div");
       topline.className = "card-topline";
@@ -265,6 +269,60 @@
         boardError.hidden = false;
       }
     }
+
+    const kanbanBoard = document.querySelector(".kanban-board");
+    let draggedProjectId = null;
+
+    kanbanBoard.addEventListener("dragstart", (event) => {
+      const card = event.target.closest(".project-card");
+      if (!card) return;
+      draggedProjectId = card.dataset.projectId;
+      event.dataTransfer.effectAllowed = "move";
+      event.dataTransfer.setData("text/plain", draggedProjectId);
+      card.classList.add("is-dragging");
+    });
+
+    kanbanBoard.addEventListener("dragend", (event) => {
+      event.target.closest(".project-card")?.classList.remove("is-dragging");
+      kanbanBoard.querySelectorAll(".kanban-column.is-drop-target").forEach((column) => {
+        column.classList.remove("is-drop-target");
+      });
+      draggedProjectId = null;
+    });
+
+    kanbanBoard.addEventListener("dragover", (event) => {
+      const column = event.target.closest(".kanban-column");
+      if (!column) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = "move";
+      kanbanBoard.querySelectorAll(".kanban-column.is-drop-target").forEach((item) => {
+        item.classList.toggle("is-drop-target", item === column);
+      });
+    });
+
+    kanbanBoard.addEventListener("drop", async (event) => {
+      const column = event.target.closest(".kanban-column");
+      if (!column || !draggedProjectId) return;
+      event.preventDefault();
+      const status = column.dataset.status;
+      const card = [...kanbanBoard.querySelectorAll(".project-card")]
+        .find((item) => item.dataset.projectId === draggedProjectId);
+      if (!card || !statuses.includes(status)) return;
+      const currentStatus = card.closest(".kanban-column")?.dataset.status;
+      if (currentStatus === status) return;
+
+      try {
+        await apiRequest("/api/projects/" + encodeURIComponent(draggedProjectId), {
+          method: "PATCH",
+          body: JSON.stringify({ status })
+        });
+        feedback.textContent = "Projeto movido.";
+        await loadProjects();
+      } catch (error) {
+        feedback.textContent = error.message;
+        await loadProjects();
+      }
+    });
 
     function setTodayAsDefault() {
       const localDate = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -379,4 +437,5 @@
     loadProjects();
   </script>
 </body>
+
 </html>
