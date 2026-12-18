@@ -15,10 +15,13 @@
       <span class="workspace-brand-mark" aria-hidden="true">TT</span>
       <span>Timetask</span>
     </a>
-    <div class="workspace-account">
-      <span class="account-avatar" aria-hidden="true">{{ (user.display_name or user.email or 'U')[0]|upper }}</span>
-      <span class="account-name">{{ user.display_name or user.email or 'Usuário' }}</span>
-    </div>
+   <!--  <div class="workspace-header-actions"> -->
+      <div class="workspace-account">
+        <span class="account-avatar" aria-hidden="true">{{ (user.display_name or user.email or 'U')[0]|upper }}</span>
+        <span class="account-name">{{ user.display_name or user.email or 'Usuário' }}</span>
+      </div>
+    <!--   <button type="button" id="logout-button">Sair</button> -->
+    <!-- </div> -->
   </header>
 
   <main class="workspace-main">
@@ -32,8 +35,8 @@
         <span aria-hidden="true">＋</span> Novo projeto
       </button>
     </section>
-
     <div class="board-error" id="board-error" role="alert" hidden></div>
+
     <section class="kanban-board" aria-label="Quadro Kanban de projetos">
       <section class="kanban-column" data-status="ideas" aria-labelledby="ideas-title">
         <header class="column-heading">
@@ -126,6 +129,18 @@
         <strong id="project-total-hours">0 h</strong>
       </div>
       <span class="task-total-count" id="project-task-count">0 tarefas</span>
+    </section>
+
+    <section class="project-status-control" aria-label="Alterar status do projeto">
+      <label for="project-status-select">Status do projeto</label>
+      <select id="project-status-select">
+        <option value="ideas">Ideias</option>
+        <option value="planned">Planejados</option>
+        <option value="progress">Em andamento</option>
+        <option value="done">Concluídos</option>
+      </select>
+      <button class="primary-action" id="save-project-status" type="button">Salvar status</button>
+      <p class="dialog-error" id="project-status-error" role="alert" hidden></p>
     </section>
 
     <section class="task-entry-section" aria-labelledby="task-entry-title">
@@ -332,6 +347,8 @@
     function renderTasks(project) {
       document.getElementById("project-dialog-title").textContent = project.name;
       document.getElementById("project-description").textContent = project.description || "Sem descrição.";
+      document.getElementById("project-status-select").value = project.status || "ideas";
+      document.getElementById("project-status-error").hidden = true;
       document.getElementById("project-total-hours").textContent = formatHours(project.total_hours);
       document.getElementById("project-task-count").textContent = project.task_count + (project.task_count === 1 ? " tarefa" : " tarefas");
       document.getElementById("task-list-count").textContent = project.task_count;
@@ -367,6 +384,39 @@
         document.getElementById("task-error").hidden = false;
       }
     }
+
+    function deleteProject(projectId) {
+    }
+
+    function logout() {
+    }
+
+    /* document.getElementById("logout-button").addEventListener("click", logout);
+    document.getElementById("delete-project-button").addEventListener("click", () => {
+      deleteProject(activeProjectId);
+    }); */
+
+    document.getElementById("save-project-status").addEventListener("click", async () => {
+      if (!activeProjectId) return;
+      const button = document.getElementById("save-project-status");
+      const error = document.getElementById("project-status-error");
+      error.hidden = true;
+      button.disabled = true;
+      try {
+        const status = document.getElementById("project-status-select").value;
+        await apiRequest("/api/projects/" + encodeURIComponent(activeProjectId), {
+          method: "PATCH",
+          body: JSON.stringify({ status })
+        });
+        feedback.textContent = "Status do projeto atualizado.";
+        await loadProjects();
+      } catch (requestError) {
+        error.textContent = requestError.message;
+        error.hidden = false;
+      } finally {
+        button.disabled = false;
+      }
+    });
 
     document.getElementById("open-create-project").addEventListener("click", () => {
       createProjectForm.reset();
