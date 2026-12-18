@@ -1,14 +1,382 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Minha página</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f6f5">
+  <title>Projetos | Timetask</title>
+  <link rel="stylesheet" href="/static/styles/style.css">
 </head>
-<body>
-  <main>
-    <h1>Bem-vindo ao meu site</h1>
-    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer nec odio. Praesent libero. Sed cursus ante dapibus diam.</p>
+<body class="workpanel-page">
+  <header class="workspace-header">
+    <a class="workspace-brand" href="/workpanel" aria-label="Timetask, painel de projetos">
+      <span class="workspace-brand-mark" aria-hidden="true">TT</span>
+      <span>Timetask</span>
+    </a>
+    <div class="workspace-account">
+      <span class="account-avatar" aria-hidden="true">{{ (user.display_name or user.email or 'U')[0]|upper }}</span>
+      <span class="account-name">{{ user.display_name or user.email or 'Usuário' }}</span>
+    </div>
+  </header>
+
+  <main class="workspace-main">
+    <section class="dashboard-heading" aria-labelledby="page-title">
+      <div>
+        <span class="section-kicker">SEU ESPAÇO DE TRABALHO</span>
+        <h1 id="page-title">Projetos da equipe</h1>
+        <p>Crie projetos e registre o que foi feito em cada dia.</p>
+      </div>
+      <button class="create-project-button" id="open-create-project" type="button">
+        <span aria-hidden="true">＋</span> Novo projeto
+      </button>
+    </section>
+
+    <div class="board-error" id="board-error" role="alert" hidden></div>
+    <section class="kanban-board" aria-label="Quadro Kanban de projetos">
+      <section class="kanban-column" data-status="ideas" aria-labelledby="ideas-title">
+        <header class="column-heading">
+          <span class="column-indicator indicator-ideas" aria-hidden="true"></span>
+          <h2 id="ideas-title">Ideias</h2><span class="column-count" id="count-ideas">0</span>
+        </header>
+        <div class="project-list" id="projects-ideas"></div>
+        <p class="column-empty" id="empty-ideas">Nenhum projeto nesta coluna.</p>
+      </section>
+
+      <section class="kanban-column" data-status="planned" aria-labelledby="planned-title">
+        <header class="column-heading">
+          <span class="column-indicator indicator-planned" aria-hidden="true"></span>
+          <h2 id="planned-title">Planejados</h2><span class="column-count" id="count-planned">0</span>
+        </header>
+        <div class="project-list" id="projects-planned"></div>
+        <p class="column-empty" id="empty-planned">Nenhum projeto nesta coluna.</p>
+      </section>
+
+      <section class="kanban-column" data-status="progress" aria-labelledby="progress-title">
+        <header class="column-heading">
+          <span class="column-indicator indicator-progress" aria-hidden="true"></span>
+          <h2 id="progress-title">Em andamento</h2><span class="column-count" id="count-progress">0</span>
+        </header>
+        <div class="project-list" id="projects-progress"></div>
+        <p class="column-empty" id="empty-progress">Nenhum projeto nesta coluna.</p>
+      </section>
+
+      <section class="kanban-column" data-status="done" aria-labelledby="done-title">
+        <header class="column-heading">
+          <span class="column-indicator indicator-done" aria-hidden="true"></span>
+          <h2 id="done-title">Concluídos</h2><span class="column-count" id="count-done">0</span>
+        </header>
+        <div class="project-list" id="projects-done"></div>
+        <p class="column-empty" id="empty-done">Nenhum projeto nesta coluna.</p>
+      </section>
+    </section>
+    <p class="empty-state" id="empty-projects" hidden>Você ainda não criou nenhum projeto. Use “Novo projeto” para começar.</p>
+    <p class="selection-feedback" id="selection-feedback" role="status" aria-live="polite"></p>
   </main>
+
+  <dialog class="workspace-dialog" id="create-project-dialog" aria-labelledby="create-project-title">
+    <div class="dialog-heading">
+      <div>
+        <span class="section-kicker">NOVO QUADRO</span>
+        <h2 id="create-project-title">Criar projeto</h2>
+      </div>
+      <button class="dialog-close" type="button" data-close-dialog="create-project-dialog" aria-label="Fechar">×</button>
+    </div>
+    <form id="create-project-form">
+      <label class="dialog-field">
+        <span>Nome do projeto</span>
+        <input name="name" type="text" maxlength="100" placeholder="Ex.: Novo site" required>
+      </label>
+      <label class="dialog-field">
+        <span>Descrição breve</span>
+        <textarea name="description" rows="3" maxlength="500" placeholder="Qual é o objetivo deste projeto?"></textarea>
+      </label>
+      <label class="dialog-field">
+        <span>Coluna inicial</span>
+        <select name="status">
+          <option value="ideas">Ideias</option>
+          <option value="planned">Planejados</option>
+          <option value="progress">Em andamento</option>
+          <option value="done">Concluídos</option>
+        </select>
+      </label>
+      <p class="dialog-error" id="create-project-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button class="secondary-action" type="button" data-close-dialog="create-project-dialog">Cancelar</button>
+        <button class="primary-action" type="submit">Criar projeto</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="workspace-dialog project-dialog" id="project-dialog" aria-labelledby="project-dialog-title">
+    <div class="dialog-heading">
+      <div>
+        <span class="section-kicker">DETALHES DO PROJETO</span>
+        <h2 id="project-dialog-title">Projeto</h2>
+        <p class="dialog-subtitle" id="project-description"></p>
+      </div>
+      <button class="dialog-close" type="button" data-close-dialog="project-dialog" aria-label="Fechar">×</button>
+    </div>
+
+    <section class="project-time-summary" aria-label="Resumo de horas">
+      <span class="time-summary-icon" aria-hidden="true">◷</span>
+      <div>
+        <span class="time-summary-label">Tempo total do projeto</span>
+        <strong id="project-total-hours">0 h</strong>
+      </div>
+      <span class="task-total-count" id="project-task-count">0 tarefas</span>
+    </section>
+
+    <section class="task-entry-section" aria-labelledby="task-entry-title">
+      <h3 id="task-entry-title">Registrar o trabalho do dia</h3>
+      <form id="task-form" class="task-form">
+        <label class="dialog-field">
+          <span>Data</span>
+          <input id="task-date" name="date" type="date" required>
+        </label>
+        <label class="dialog-field task-hours-field">
+          <span>Horas</span>
+          <input name="hours" type="number" min="0.25" max="24" step="0.25" placeholder="2" required>
+        </label>
+        <label class="dialog-field task-description-field">
+          <span>O que foi feito?</span>
+          <textarea name="description" rows="2" maxlength="500" placeholder="Descreva brevemente as atividades do dia" required></textarea>
+        </label>
+        <p class="dialog-error task-error" id="task-error" role="alert" hidden></p>
+        <button class="primary-action task-submit" type="submit">Adicionar tarefa</button>
+      </form>
+    </section>
+
+    <section class="task-history" aria-labelledby="task-history-title">
+      <div class="task-history-heading">
+        <h3 id="task-history-title">Tarefas registradas</h3>
+        <span id="task-list-count">0</span>
+      </div>
+      <p class="task-empty" id="empty-tasks">Ainda não há tarefas neste projeto.</p>
+      <ol class="task-list" id="task-list"></ol>
+    </section>
+  </dialog>
+
+  <script>
+    const statuses = ["ideas", "planned", "progress", "done"];
+    const statusLabels = {
+      ideas: "Ideias",
+      planned: "Planejados",
+      progress: "Em andamento",
+      done: "Concluídos"
+    };
+    const noteColors = ["note-yellow", "note-lilac", "note-peach", "note-green", "note-blue", "note-pink"];
+    const boardError = document.getElementById("board-error");
+    const feedback = document.getElementById("selection-feedback");
+    const createProjectDialog = document.getElementById("create-project-dialog");
+    const projectDialog = document.getElementById("project-dialog");
+    const createProjectForm = document.getElementById("create-project-form");
+    const taskForm = document.getElementById("task-form");
+    let activeProjectId = null;
+
+    async function apiRequest(url, options = {}) {
+      const response = await fetch(url, {
+        ...options,
+        headers: {
+          ...(options.body ? { "Content-Type": "application/json" } : {}),
+          ...(options.headers || {})
+        }
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(payload.error || "Não foi possível concluir a operação.");
+      }
+      return payload;
+    }
+
+    function formatHours(value) {
+      return new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 }).format(Number(value || 0)) + " h";
+    }
+
+    function formatDate(value) {
+      if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return value || "";
+      return value.split("-").reverse().join("/");
+    }
+
+    function addText(parent, tagName, className, text) {
+      const element = document.createElement(tagName);
+      if (className) element.className = className;
+      element.textContent = text || "";
+      parent.appendChild(element);
+      return element;
+    }
+
+    function createProjectCard(project, index) {
+      const card = document.createElement("article");
+      card.className = "project-card " + noteColors[index % noteColors.length];
+
+      const topline = document.createElement("div");
+      topline.className = "card-topline";
+      addText(topline, "span", "project-category", "PROJETO");
+      const totalBadge = addText(topline, "span", "project-time-badge", formatHours(project.total_hours));
+      totalBadge.setAttribute("aria-label", "Tempo total " + formatHours(project.total_hours));
+      card.appendChild(topline);
+
+      addText(card, "h3", "", project.name);
+      addText(card, "p", "project-card-description", project.description || "Sem descrição.");
+
+      const tags = document.createElement("div");
+      tags.className = "card-tags";
+      addText(tags, "span", "", (project.task_count || 0) + ((project.task_count || 0) === 1 ? " tarefa" : " tarefas"));
+      addText(tags, "span", "", "Tempo registrado");
+      card.appendChild(tags);
+
+      const footer = document.createElement("footer");
+      footer.className = "card-footer";
+      addText(footer, "span", "project-owner", statusLabels[project.status] || "Projeto");
+      const openButton = addText(footer, "button", "project-select", "Abrir projeto");
+      openButton.type = "button";
+      openButton.setAttribute("aria-label", "Abrir projeto " + project.name);
+      openButton.addEventListener("click", () => openProject(project.id));
+      card.appendChild(footer);
+      return card;
+    }
+
+    function renderProjects(projects) {
+      const buckets = { ideas: [], planned: [], progress: [], done: [] };
+      projects.forEach((project) => {
+        const status = statuses.includes(project.status) ? project.status : "ideas";
+        buckets[status].push(project);
+      });
+
+      let index = 0;
+      statuses.forEach((status) => {
+        const list = document.getElementById("projects-" + status);
+        const bucket = buckets[status];
+        list.replaceChildren();
+        bucket.forEach((project) => list.appendChild(createProjectCard(project, index++)));
+        document.getElementById("count-" + status).textContent = bucket.length;
+        document.getElementById("empty-" + status).hidden = bucket.length > 0;
+      });
+      document.getElementById("empty-projects").hidden = projects.length > 0;
+    }
+
+    async function loadProjects() {
+      boardError.hidden = true;
+      try {
+        const result = await apiRequest("/api/projects");
+        renderProjects(result.projects || []);
+      } catch (error) {
+        boardError.textContent = error.message;
+        boardError.hidden = false;
+      }
+    }
+
+    function setTodayAsDefault() {
+      const localDate = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      document.getElementById("task-date").value = localDate;
+    }
+
+    function renderTasks(project) {
+      document.getElementById("project-dialog-title").textContent = project.name;
+      document.getElementById("project-description").textContent = project.description || "Sem descrição.";
+      document.getElementById("project-total-hours").textContent = formatHours(project.total_hours);
+      document.getElementById("project-task-count").textContent = project.task_count + (project.task_count === 1 ? " tarefa" : " tarefas");
+      document.getElementById("task-list-count").textContent = project.task_count;
+      const taskList = document.getElementById("task-list");
+      taskList.replaceChildren();
+      (project.tasks || []).forEach((task) => {
+        const item = document.createElement("li");
+        item.className = "task-item";
+        const detail = document.createElement("div");
+        detail.className = "task-item-detail";
+        addText(detail, "time", "task-date", formatDate(task.date));
+        addText(detail, "p", "task-description", task.description);
+        item.appendChild(detail);
+        addText(item, "strong", "task-hours", formatHours(task.hours));
+        taskList.appendChild(item);
+      });
+      document.getElementById("empty-tasks").hidden = (project.tasks || []).length > 0;
+    }
+
+    async function openProject(projectId) {
+      activeProjectId = projectId;
+      document.getElementById("task-error").hidden = true;
+      taskForm.reset();
+      setTodayAsDefault();
+      projectDialog.showModal();
+      document.getElementById("project-dialog-title").textContent = "Carregando projeto...";
+      try {
+        const result = await apiRequest("/api/projects/" + encodeURIComponent(projectId));
+        renderTasks(result.project);
+      } catch (error) {
+        document.getElementById("project-dialog-title").textContent = "Não foi possível abrir";
+        document.getElementById("task-error").textContent = error.message;
+        document.getElementById("task-error").hidden = false;
+      }
+    }
+
+    document.getElementById("open-create-project").addEventListener("click", () => {
+      createProjectForm.reset();
+      document.getElementById("create-project-error").hidden = true;
+      createProjectDialog.showModal();
+    });
+
+    document.querySelectorAll("[data-close-dialog]").forEach((button) => {
+      button.addEventListener("click", () => document.getElementById(button.dataset.closeDialog).close());
+    });
+
+    createProjectForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const submit = createProjectForm.querySelector("button[type=submit]");
+      const error = document.getElementById("create-project-error");
+      error.hidden = true;
+      submit.disabled = true;
+      try {
+        const formData = new FormData(createProjectForm);
+        const result = await apiRequest("/api/projects", {
+          method: "POST",
+          body: JSON.stringify(Object.fromEntries(formData.entries()))
+        });
+        createProjectDialog.close();
+        feedback.textContent = "Projeto criado.";
+        await loadProjects();
+        if (result.project && result.project.id) await openProject(result.project.id);
+      } catch (requestError) {
+        error.textContent = requestError.message;
+        error.hidden = false;
+      } finally {
+        submit.disabled = false;
+      }
+    });
+
+    taskForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!activeProjectId) return;
+      const submit = taskForm.querySelector("button[type=submit]");
+      const error = document.getElementById("task-error");
+      error.hidden = true;
+      submit.disabled = true;
+      try {
+        const formData = new FormData(taskForm);
+        const task = {
+          date: formData.get("date"),
+          description: formData.get("description"),
+          hours: Number(formData.get("hours"))
+        };
+        await apiRequest("/api/projects/" + encodeURIComponent(activeProjectId) + "/tasks", {
+          method: "POST",
+          body: JSON.stringify(task)
+        });
+        feedback.textContent = "Tarefa registrada.";
+        taskForm.reset();
+        setTodayAsDefault();
+        const result = await apiRequest("/api/projects/" + encodeURIComponent(activeProjectId));
+        renderTasks(result.project);
+        await loadProjects();
+      } catch (requestError) {
+        error.textContent = requestError.message;
+        error.hidden = false;
+      } finally {
+        submit.disabled = false;
+      }
+    });
+
+    loadProjects();
+  </script>
 </body>
 </html>
