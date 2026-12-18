@@ -124,6 +124,7 @@ def api_projects():
             'description': project.get('description', ''),
             'status': project.get('status', 'ideas'),
             'created_at': project.get('created_at', ''),
+            'task_count': len(tasks) if isinstance(tasks, dict) else 0,
             'total_hours': project_hours(tasks) if isinstance(tasks, dict) else 0,
           })
       projects.sort(key=lambda item: item['created_at'], reverse=True)
@@ -144,6 +145,13 @@ def api_projects():
       return {'error':  'Descrição do projeto inválida.'}
   if status not in {'ideas', 'planned', 'progress', 'done'}:
     return {'error': 'Escolha uma coluna válida para o projeto.'}
+  project = {
+    'name': name.strip(),
+    'description': description.strip(),
+    'status': status,
+    'created_at': datetime.now(timezone.utc).isoformat(timespec='seconds'),
+    'tasks': {}
+  }
   project_ref = projects_ref.push()
   project_ref.set({
     'name': name.strip(),
@@ -159,11 +167,27 @@ def api_projects():
     app.logger.exception('Não foi possível criar o projeto.')
     return {'error': 'Não foi possível criar o projeto.'}
 
-@app.route('/api/projects/<project_id>', methods=['GET'])
+@app.route('/api/projects/<project_id>', methods=['GET', 'PATCH'])
 def api_project(project_id):
   user = current_session_user()
   if not user:
     return {'error': 'Usuário não encontrado'}
+  if request.method == 'PATCH':
+    data = request.get_json(silent=True)
+    status = data.get('status') if isinstance(data, dict) else None
+    if status not in {'ideas', 'planned', 'progress', 'done'}:
+      return {'error': 'Escolha uma coluna válida para o projeto.'}
+    project_ref = db.reference(f'projects/{user["uid"]}/{project_id}')
+    try:
+      project = project_ref.get()
+      if not isinstance(project, dict):
+        return {'error': 'Projeto não encontrado'}
+      project_ref.update({'status': status})
+      project['status'] = status
+      return {'project': {'id': project_id, **project}}
+    except Exception:
+      app.logger.exception('Não foi possível atualizar o status do projeto.')
+      return {'error': 'Não foi possível atualizar o status do projeto.'}
   try:
     project = db.reference(f'projects/{user["uid"]}/{project_id}').get()
   except Exception:
