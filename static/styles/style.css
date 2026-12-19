@@ -336,7 +336,7 @@ button:hover {
   color: #172a31;
 }
 
-.workspace-header {
+ .workspace-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -345,13 +345,24 @@ button:hover {
   border-bottom: 1px solid #e7ecea;
   background: #fff;
 }
-
+/*.workspace-header-actions {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+}
+.workspace-header-actions button {
+  max-width: 25%;
+  height: 30px;
+  margin-top: 0;
+} */
 .workspace-brand {
   display: inline-flex;
   align-items: center;
   gap: 11px;
   color: #172a31;
-  font: 700 17px Manrope, sans-serif;
+  font:
+    700 17px Manrope,
+    sans-serif;
   text-decoration: none;
 }
 
@@ -418,7 +429,9 @@ button:hover {
 .dashboard-heading h1 {
   margin: 10px 0 8px;
   color: #172a31;
-  font: 700 clamp(27px, 3vw, 36px)/1.15 Manrope, sans-serif;
+  font:
+    700 clamp(27px, 3vw, 36px)/1.15 Manrope,
+    sans-serif;
   letter-spacing: -1.2px;
 }
 
@@ -460,7 +473,9 @@ button:hover {
   border-radius: 7px;
   background: transparent;
   color: #147d70;
-  font: 600 12px "DM Sans", sans-serif;
+  font:
+    600 12px "DM Sans",
+    sans-serif;
   cursor: pointer;
 }
 
@@ -554,7 +569,9 @@ button:hover {
 .column-heading h2 {
   margin: 0;
   color: #31454c;
-  font: 700 13px "DM Sans", sans-serif;
+  font:
+    700 13px "DM Sans",
+    sans-serif;
 }
 
 .column-indicator {
@@ -563,10 +580,18 @@ button:hover {
   border-radius: 50%;
 }
 
-.indicator-ideas { background: #9b83ce; }
-.indicator-planned { background: #e3a253; }
-.indicator-progress { background: #528fc6; }
-.indicator-done { background: #54a987; }
+.indicator-ideas {
+  background: #9b83ce;
+}
+.indicator-planned {
+  background: #e3a253;
+}
+.indicator-progress {
+  background: #528fc6;
+}
+.indicator-done {
+  background: #54a987;
+}
 
 .column-count {
   display: grid;
@@ -592,7 +617,10 @@ button:hover {
   border: 1px solid rgb(38 57 63 / 7%);
   border-radius: 9px;
   box-shadow: 0 3px 8px rgb(25 45 50 / 5%);
-  transition: transform 150ms ease, box-shadow 150ms ease, outline-color 150ms ease;
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease,
+    outline-color 150ms ease;
 }
 
 .project-card:hover {
@@ -610,12 +638,516 @@ button:hover {
   display: none !important;
 }
 
-.note-yellow { background: #fff9d9; }
-.note-lilac { background: #f0eaff; }
-.note-peach { background: #ffeadb; }
-.note-green { background: #e1f3e8; }
-.note-blue { background: #e1effb; }
-.note-pink { background: #fbe6ef; }
+.project-card.is-dragging {
+  opacity: 0.45;
+}
+
+.workspace-account {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.account-menu {
+  position: relative;
+}
+
+.account-menu-toggle {
+  display: grid;
+  width: 1.8rem;
+  height: 1.8rem;
+  place-items: center;
+  border: 1px solid rgb(38 57 63 / 13%);
+  border-radius: 50%;
+  color: #42585d;
+  font-size: 0.85rem;
+  cursor: pointer;
+  list-style: none;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.account-menu-dropdown buttonaccount-menu-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.account-menu-toggle:hover,
+.account-menu[open] .account-menu-toggle {
+  border-color: rgb(39 142 128 / 35%);
+  background: rgb(225 243 232 / 75%);
+}
+
+.account-menu-dropdown {
+  position: absolute;
+  top: calc(100% + 0.45rem);
+  right: 0;
+  z-index: 20;
+  min-width: 9rem;
+  padding: 0.3rem;
+  border: 1px solid rgb(38 57 63 / 12%);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(25 45 50 / 14%);
+}
+
+.account-menu-dropdown form {
+  margin: 0;
+}
+
+.account-menu-dropdown .theme-toggle {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 0.55rem 0.7rem;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #42585d;
+  font-size: 0.8rem;
+  text-align: left;
+}
+
+.account-menu-dropdown .theme-toggle:hover {
+  border-color: transparent;
+  background: rgb(225 243 232 / 70%);
+  color: #20796e;
+}
+
+.account-menu-dropdown button {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  margin: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #a14e3b;
+  font: 600 0.8rem Manrope, sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+
+.account-menu-dropdown button:hover {
+  background: rgb(251 230 223 / 65%);
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.42rem 0.68rem;
+  border: 1px solid rgb(38 57 63 / 14%);
+  border-radius: 999px;
+  background: #fff;
+  color: #42585d;
+  font: 600 0.76rem Manrope, sans-serif;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.theme-toggle:hover {
+  border-color: #278e80;
+  color: #20796e;
+}
+
+.theme-toggle-icon {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+body.workpanel-page.dark-mode {
+  color-scheme: dark;
+  background: #111a1d;
+  color: #e7efed;
+}
+
+body.workpanel-page.dark-mode .workspace-header {
+  border-color: rgb(220 238 233 / 10%);
+  background: #172427;
+  color: #e7efed;
+}
+
+body.workpanel-page.dark-mode .workspace-brand,
+body.workpanel-page.dark-mode .account-name,
+body.workpanel-page.dark-mode .dashboard-heading h1,
+body.workpanel-page.dark-mode .kanban-column h2,
+body.workpanel-page.dark-mode .project-card h3 {
+  color: #e7efed;
+}
+
+body.workpanel-page.dark-mode .dashboard-heading p,
+body.workpanel-page.dark-mode .column-empty,
+body.workpanel-page.dark-mode .project-card p,
+body.workpanel-page.dark-mode .project-card .card-tags,
+body.workpanel-page.dark-mode .project-card .project-owner {
+  color: #b2c2be;
+}
+
+body.workpanel-page.dark-mode .kanban-column {
+  border-color: rgb(220 238 233 / 9%);
+  background: #182629;
+}
+
+body.workpanel-page.dark-mode .column-heading {
+  border-color: rgb(220 238 233 / 10%);
+}
+
+body.workpanel-page.dark-mode .project-card {
+  border-color: rgb(255 255 255 / 10%);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 20%);
+}
+
+body.workpanel-page.dark-mode .project-card.note-yellow { background: #51492e; }
+body.workpanel-page.dark-mode .project-card.note-lilac { background: #403858; }
+body.workpanel-page.dark-mode .project-card.note-peach { background: #563d31; }
+body.workpanel-page.dark-mode .project-card.note-green { background: #304b3c; }
+body.workpanel-page.dark-mode .project-card.note-blue { background: #2d4658; }
+body.workpanel-page.dark-mode .project-card.note-pink { background: #543746; }
+
+body.workpanel-page.dark-mode .project-time-badge,
+body.workpanel-page.dark-mode .column-count,
+body.workpanel-page.dark-mode .task-history-heading > span {
+  background: rgb(255 255 255 / 10%);
+  color: #dce9e5;
+}
+
+body.workpanel-page.dark-mode .project-select,
+body.workpanel-page.dark-mode .theme-toggle,
+body.workpanel-page.dark-mode .account-menu-toggle {
+  border-color: rgb(220 238 233 / 16%);
+  background: #203236;
+  color: #dce9e5;
+}
+
+body.workpanel-page.dark-mode .workspace-dialog {
+  border-color: rgb(220 238 233 / 12%);
+  background: #1a292d;
+  color: #e7efed;
+}
+
+body.workpanel-page.dark-mode .workspace-dialog h2,
+body.workpanel-page.dark-mode .workspace-dialog h3,
+body.workpanel-page.dark-mode .workspace-dialog label,
+body.workpanel-page.dark-mode .task-history-heading {
+  color: #e7efed;
+}
+
+body.workpanel-page.dark-mode .dialog-subtitle,
+body.workpanel-page.dark-mode .time-summary-label,
+body.workpanel-page.dark-mode .task-empty {
+  color: #afc0bc;
+}
+
+body.workpanel-page.dark-mode .project-time-summary,
+body.workpanel-page.dark-mode .task-form,
+body.workpanel-page.dark-mode .task-item {
+  border-color: rgb(220 238 233 / 12%);
+  background: #203236;
+  color: #e7efed;
+}
+
+body.workpanel-page.dark-mode .project-status-control {
+  border-color: rgb(125 201 183 / 22%);
+  background: linear-gradient(120deg, rgb(41 79 69 / 75%), rgb(38 67 82 / 72%));
+}
+
+body.workpanel-page.dark-mode #project-dialog .project-status-control label {
+  color: #d5e3df;
+}
+
+body.workpanel-page.dark-mode #project-dialog #project-status-select {
+  border-color: rgb(220 238 233 / 18%);
+  background-color: #172629;
+  color: #e7efed;
+}
+
+body.workpanel-page.dark-mode .project-delete {
+  border-color: rgb(237 142 119 / 24%);
+  background: rgb(87 52 48 / 54%);
+}
+
+body.workpanel-page.dark-mode .project-delete p {
+  color: #efb8a8;
+}
+
+body.workpanel-page.dark-mode #project-dialog .project-delete p {
+  color: #efb8a8;
+}
+
+body.workpanel-page.dark-mode .workspace-dialog input,
+body.workpanel-page.dark-mode .workspace-dialog textarea,
+body.workpanel-page.dark-mode .workspace-dialog select {
+  border-color: rgb(220 238 233 / 16%);
+  background-color: #142124;
+  color: #e7efed;
+}
+
+body.workpanel-page.dark-mode .dialog-close,
+body.workpanel-page.dark-mode .secondary-action {
+  border-color: rgb(220 238 233 / 16%);
+  background: #203236;
+  color: #dce9e5;
+}
+
+body.workpanel-page.dark-mode .account-menu-dropdown {
+  border-color: rgb(220 238 233 / 14%);
+  background: #203236;
+}
+
+body.workpanel-page.dark-mode .account-menu-dropdown button {
+  color: #efb8a8;
+}
+
+body.workpanel-page.dark-mode .account-menu-dropdown .theme-toggle {
+  background: transparent;
+  color: #dce9e5;
+}
+
+body.workpanel-page.dark-mode .account-menu-dropdown .theme-toggle:hover {
+  background: rgb(225 243 232 / 12%);
+  color: #fff;
+}
+
+body.workpanel-page.dark-mode .account-menu-dropdown button:hover {
+  background: rgb(161 78 59 / 22%);
+}
+
+body.workpanel-page.dark-mode .workspace-dialog::backdrop {
+  background: rgb(0 0 0 / 68%);
+}
+
+body.workpanel-page.dark-mode .empty-state,
+body.workpanel-page.dark-mode .selection-feedback {
+  color: #c2d0cc;
+}
+
+.project-card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: 236px;
+  min-height: 236px;
+}
+
+.project-card h3 {
+  display: -webkit-box;
+  min-height: 2.6em;
+  max-height: 2.6em;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.project-card p {
+  display: -webkit-box;
+  min-height: 38px;
+  max-height: 38px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.project-card .card-footer {
+  margin-top: auto;
+}
+.account-name{
+  display: flex;
+}
+#project-dialog .project-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 190px);
+  align-items: stretch;
+  gap: 0.75rem;
+  margin: 0.9rem 0 1.15rem;
+}
+
+#project-dialog .project-status-control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: end;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid rgb(39 142 128 / 16%);
+  border-radius: 12px;
+  background: linear-gradient(120deg, rgb(225 243 232 / 70%), rgb(225 239 251 / 58%));
+}
+
+#project-dialog .project-delete {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid rgb(161 78 59 / 20%);
+  border-radius: 12px;
+  background: rgb(251 230 223 / 48%);
+}
+
+#project-dialog .project-delete p {
+  margin: 0;
+  color: #814333;
+  font-size: 0.76rem;
+  line-height: 1.4;
+}
+
+.project-control{
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: end;
+    gap: 0.65rem;
+    margin: 0.9rem 0 1.15rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid rgb(39 142 128 / 16%);
+    border-radius: 12px;
+    background: linear-gradient(120deg, rgb(225 243 232 / 70%), rgb(225 239 251 / 58%));
+}
+#project-delete{
+  display: flex;
+  justify-content: space-between;
+  color: #a14e3b;
+}
+
+#project-dialog .project-status-control label {
+  display: block;
+  grid-column: 1;
+  grid-row: 1;
+  margin-bottom: 0.35rem;
+  color: #42585d;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+#project-dialog #project-status-select {
+  grid-column: 1;
+  grid-row: 2;
+  flex: 1;
+  min-width: 0;
+  padding: 0.62rem 2rem 0.62rem 0.75rem;
+  border: 1px solid rgb(38 57 63 / 16%);
+  border-radius: 8px;
+  background-color: rgb(255 255 255 / 88%);
+  color: #24383e;
+  font: 600 0.82rem Manrope, sans-serif;
+}
+
+#project-dialog #project-status-select:focus-visible {
+  outline: 2px solid #278e80;
+  outline-offset: 2px;
+}
+
+#project-dialog #save-project-status {
+  grid-column: 2;
+  grid-row: 2;
+  min-height: 2.45rem;
+  padding: 0.55rem 0.9rem;
+  border: 0;
+  border-radius: 8px;
+  background: #278e80;
+  color: #fff;
+  font: 700 0.78rem Manrope, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+#project-dialog #save-project-status:hover:not(:disabled) {
+  background: #20796e;
+  transform: translateY(-1px);
+}
+
+#project-dialog #save-project-status:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+#project-dialog #delete-project-button {
+  grid-column: 3;
+  grid-row: 2;
+  min-height: 2.45rem;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid #a14e3b;
+  border-radius: 8px;
+  background: transparent;
+  color: #a14e3b;
+  font: 700 0.78rem Manrope, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+#project-dialog #delete-project-button:hover {
+  background: #a14e3b;
+  color: #fff;
+}
+
+#project-dialog #project-status-error {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  margin: 0;
+  color: #a14e3b;
+  font-size: 0.75rem;
+}
+
+@media (max-width: 520px) {
+  #project-dialog .project-controls {
+    grid-template-columns: 1fr;
+  }
+
+  #project-dialog .project-status-control {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.55rem;
+  }
+
+  #project-dialog .project-status-control label {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  #project-dialog #project-status-select {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  #project-dialog #save-project-status {
+    grid-column: 1;
+    grid-row: 3;
+    width: 100%;
+  }
+
+  #project-dialog #delete-project-button {
+    grid-column: 2;
+    grid-row: 3;
+    width: 100%;
+  }
+
+  #project-dialog #project-status-error {
+    grid-row: 4;
+  }
+}
+
+.kanban-column.is-drop-target .project-list {
+  outline: 2px dashed #278e80;
+  outline-offset: 3px;
+  border-radius: 9px;
+  background: rgb(39 142 128 / 6%);
+}
+
+.note-yellow {
+  background: #dbd092;
+}
+.note-lilac {
+  background: #f0eaff;
+}
+.note-peach {
+  background: #ffeadb;
+}
+.note-green {
+  background: #e1f3e8;
+}
+.note-blue {
+  background: #e1effb;
+}
+.note-pink {
+  background: #fbe6ef;
+}
 
 .card-topline,
 .card-footer {
@@ -648,15 +1180,25 @@ button:hover {
   letter-spacing: 0;
 }
 
-.priority-high { color: #a14e3b; }
-.priority-medium { color: #936927; }
-.priority-low { color: #567864; }
-.done-label { color: #267453; }
+.priority-high {
+  color: #a14e3b;
+}
+.priority-medium {
+  color: #936927;
+}
+.priority-low {
+  color: #567864;
+}
+.done-label {
+  color: #267453;
+}
 
 .project-card h3 {
   margin: 13px 0 6px;
   color: #24383e;
-  font: 700 15px/1.3 Manrope, sans-serif;
+  font:
+    700 15px/1.3 Manrope,
+    sans-serif;
 }
 
 .project-card p {
@@ -709,10 +1251,18 @@ button:hover {
   font-weight: 700;
 }
 
-.avatar-teal { background: #4b9e8c; }
-.avatar-purple { background: #8d77bd; }
-.avatar-orange { background: #d78b55; }
-.avatar-blue { background: #628fc0; }
+.avatar-teal {
+  background: #4b9e8c;
+}
+.avatar-purple {
+  background: #8d77bd;
+}
+.avatar-orange {
+  background: #d78b55;
+}
+.avatar-blue {
+  background: #628fc0;
+}
 
 .project-select {
   display: inline-flex;
@@ -727,7 +1277,9 @@ button:hover {
   border-radius: 6px;
   background: rgb(255 255 255 / 65%);
   color: #317c70;
-  font: 600 10px "DM Sans", sans-serif;
+  font:
+    600 10px "DM Sans",
+    sans-serif;
   cursor: pointer;
 }
 
@@ -848,7 +1400,9 @@ button:hover {
   min-height: 42px;
   margin: 0;
   border-radius: 8px;
-  font: 600 12px "DM Sans", sans-serif;
+  font:
+    600 12px "DM Sans",
+    sans-serif;
 }
 
 .create-project-button,
@@ -930,7 +1484,9 @@ button:hover {
 .dialog-heading h2 {
   margin: 7px 0 0;
   color: #172a31;
-  font: 700 23px/1.2 Manrope, sans-serif;
+  font:
+    700 23px/1.2 Manrope,
+    sans-serif;
   letter-spacing: -0.5px;
 }
 
@@ -969,7 +1525,9 @@ button:hover {
   outline: none;
   background: #fff;
   color: #172a31;
-  font: 400 13px "DM Sans", sans-serif;
+  font:
+    400 13px "DM Sans",
+    sans-serif;
 }
 
 .dialog-field textarea {
@@ -1054,7 +1612,9 @@ button:hover {
 
 .project-time-summary strong {
   color: #176c60;
-  font: 700 20px Manrope, sans-serif;
+  font:
+    700 20px Manrope,
+    sans-serif;
 }
 
 .task-total-count {
@@ -1067,7 +1627,9 @@ button:hover {
 .task-history-heading h3 {
   margin: 0;
   color: #2b4046;
-  font: 700 13px Manrope, sans-serif;
+  font:
+    700 13px Manrope,
+    sans-serif;
 }
 
 .task-form {
@@ -1159,7 +1721,9 @@ button:hover {
 .task-hours {
   flex: 0 0 auto;
   color: #147d70;
-  font: 700 13px Manrope, sans-serif;
+  font:
+    700 13px Manrope,
+    sans-serif;
 }
 
 .task-empty {
@@ -1194,4 +1758,22 @@ button:hover {
   .task-item {
     align-items: flex-start;
   }
+}
+.project-card.note-yellow {
+  background: rgb(255 225 112 / 58%);
+}
+.project-card.note-lilac {
+  background: rgb(196 167 255 / 54%);
+}
+.project-card.note-peach {
+  background: rgb(255 178 122 / 54%);
+}
+.project-card.note-green {
+  background: rgb(137 218 161 / 54%);
+}
+.project-card.note-blue {
+  background: rgb(133 190 241 / 56%);
+}
+.project-card.note-pink {
+  background: rgb(242 153 190 / 54%);
 }
