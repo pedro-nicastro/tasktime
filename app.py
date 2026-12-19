@@ -6,9 +6,10 @@ from flask import Flask, render_template, request, redirect, url_for, make_respo
 import firebase_admin;
 from firebase_admin import credentials, auth, db;
 from flask_cors import CORS
-CORS(app)
+
 
 app = Flask(__name__)
+CORS(app)
 firebase_admin.initialize_app(credentials.Certificate("serviceAccountKey.json"),
   {'databaseURL': 'https://nrhours-d92cf-default-rtdb.firebaseio.com'}
 )
