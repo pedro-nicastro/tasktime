@@ -19,6 +19,20 @@
     <div class="workspace-account">
       <span class="account-avatar" aria-hidden="true">{{ (user.display_name or user.email or 'U')[0]|upper }}</span>
       <span class="account-name">{{ user.display_name or user.email or 'Usuário' }}</span>
+      <details class="account-menu">
+        <summary class="account-menu-toggle" aria-label="Abrir menu da conta">
+          <span aria-hidden="true">▾</span>
+        </summary>
+        <div class="account-menu-dropdown">
+          <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">
+            <span class="theme-toggle-icon" aria-hidden="true">☾</span>
+            <span class="theme-toggle-label">Modo escuro</span>
+          </button>
+          <form action="/logout" method="post">
+            <button type="submit" id="logout-button">Sair</button>
+          </form>
+        </div>
+      </details>
     </div>
     <!--   <button type="button" id="logout-button">Sair</button> -->
     <!-- </div> -->
@@ -194,6 +208,21 @@
     const createProjectForm = document.getElementById("create-project-form");
     const taskForm = document.getElementById("task-form");
     let activeProjectId = null;
+
+    const themeToggle = document.getElementById("theme-toggle");
+    const savedTheme = localStorage.getItem("timetask-theme");
+    if (savedTheme !== "light") document.body.classList.add("dark-mode");
+    themeToggle.setAttribute("aria-pressed", String(document.body.classList.contains("dark-mode")));
+    themeToggle.querySelector(".theme-toggle-icon").textContent = document.body.classList.contains("dark-mode") ? "☀" : "☾";
+    themeToggle.querySelector(".theme-toggle-label").textContent = document.body.classList.contains("dark-mode") ? "Modo claro" : "Modo escuro";
+
+    themeToggle.addEventListener("click", () => {
+      const darkModeEnabled = document.body.classList.toggle("dark-mode");
+      localStorage.setItem("timetask-theme", darkModeEnabled ? "dark" : "light");
+      themeToggle.setAttribute("aria-pressed", String(darkModeEnabled));
+      themeToggle.querySelector(".theme-toggle-icon").textContent = darkModeEnabled ? "☀" : "☾";
+      themeToggle.querySelector(".theme-toggle-label").textContent = darkModeEnabled ? "Modo claro" : "Modo escuro";
+    });
 
     async function apiRequest(url, options = {}) {
       const response = await fetch(url, {
@@ -414,6 +443,17 @@
     }
 
     function logout() {
+      fetch("/logout", { method: "POST" })
+        .then((response) => {
+          if (response.ok) {
+            window.location.href = "/";
+          } else {
+            feedback.textContent = "Não foi possível sair. Tente novamente.";
+          }
+        })
+        .catch(() => {
+          feedback.textContent = "Não foi possível sair. Tente novamente.";
+        });
     }
 
     document.getElementById("delete-project-button").addEventListener("click", () => {
