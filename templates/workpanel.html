@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f6f5">
   <title>Projetos | Timetask</title>
-  <link rel="stylesheet" href="/static/styles/style.css">
+  <link rel="stylesheet" href="./static/styles/style.css">
   <style>
    
   </style>
@@ -14,7 +14,7 @@
 
 <body class="workpanel-page">
   <header class="workspace-header">
-    <a class="workspace-brand" href="/workpanel" aria-label="Timetask, painel de projetos">
+    <a class="workspace-brand" href="./workpanel" aria-label="Timetask, painel de projetos">
       <span class="workspace-brand-mark" aria-hidden="true">TT</span>
       <span>Timetask</span>
     </a>
@@ -31,7 +31,7 @@
             <span class="theme-toggle-icon" aria-hidden="true">☾</span>
             <span class="theme-toggle-label">Modo escuro</span>
           </button>
-          <form action="/logout" method="post">
+          <form id="logout-form" action="./logout" method="post">
             <button type="submit" id="logout-button">Sair</button>
           </form>
         </div>
@@ -196,6 +196,9 @@
   </dialog>
 
   <script>
+    const API_URL = "https://tasktime-2i69.onrender.com";
+    document.getElementById("logout-form").action = API_URL + "/logout";
+
     const statuses = ["ideas", "planned", "progress", "done"];
     const statusLabels = {
       ideas: "Ideias",
@@ -228,7 +231,7 @@
     });
 
     async function apiRequest(url, options = {}) {
-      const response = await fetch(url, {
+      const response = await fetch(API_URL + url, {
         ...options,
         headers: {
           ...(options.body ? { "Content-Type": "application/json" } : {}),
@@ -479,10 +482,10 @@
     }
 
     function logout() {
-      fetch("/logout", { method: "POST" })
+      fetch(API_URL + "/logout", { method: "POST" })
         .then((response) => {
           if (response.ok) {
-            window.location.href = "/";
+            window.location.href = "./";
           } else {
             feedback.textContent = "Não foi possível sair. Tente novamente.";
           }
