@@ -967,7 +967,6 @@ body.workpanel-page.dark-mode .selection-feedback {
   padding: 0.85rem 1rem;
   border: 1px solid rgb(39 142 128 / 16%);
   border-radius: 12px;
-  background: linear-gradient(120deg, rgb(225 243 232 / 70%), rgb(225 239 251 / 58%));
 }
 
 #project-dialog .project-delete {
@@ -978,7 +977,6 @@ body.workpanel-page.dark-mode .selection-feedback {
   padding: 0.85rem 1rem;
   border: 1px solid rgb(161 78 59 / 20%);
   border-radius: 12px;
-  background: rgb(251 230 223 / 48%);
 }
 
 #project-dialog .project-delete p {
