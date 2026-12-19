@@ -268,7 +268,13 @@ def api_project_tasks(project_id):
   except Exception:
     app.logger.exception('Erro ao salvar tarefa do projeto')
     return {'error': 'Não foi possível salvar a tarefa.'}, 500
-   
+ 
+@app.route('/logout', methods=['POST'])
+def logout():
+    response = make_response(render_template('index.html', nome='login'))
+    response.delete_cookie('session')
+    return response
+
 if __name__ == '__main__':
   app.run(debug=True)
   
