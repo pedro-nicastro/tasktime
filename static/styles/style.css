@@ -336,7 +336,7 @@ button:hover {
   color: #172a31;
 }
 
- .workspace-header {
+.workspace-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -556,7 +556,7 @@ button:hover {
   padding: 12px;
   border: 1px solid #e7ecea;
   border-radius: 12px;
-  background: #edf1ef;
+  background: #dee0df;
 }
 
 .column-heading {
@@ -647,6 +647,28 @@ button:hover {
   align-items: center;
   gap: 0.55rem;
 }
+.project-card.is-locked {
+  border: 2px solid #5b8f68;
+  box-shadow: 0 4px 14px rgb(46 110 64 / 14%);
+}
+
+.project-completed-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+  background: #e2f2e5;
+  color: #245d31;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.project-card.is-locked .project-card-description {
+  color: #53675a;
+}
 
 .account-menu {
   position: relative;
@@ -663,7 +685,9 @@ button:hover {
   font-size: 0.85rem;
   cursor: pointer;
   list-style: none;
-  transition: background-color 150ms ease, border-color 150ms ease;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
 }
 
 .account-menu-dropdown buttonaccount-menu-toggle::-webkit-details-marker {
@@ -673,7 +697,7 @@ button:hover {
 .account-menu-toggle:hover,
 .account-menu[open] .account-menu-toggle {
   border-color: rgb(39 142 128 / 35%);
-  background: rgb(225 243 232 / 75%);
+  background: rgba(212, 226, 217, 0.75);
 }
 
 .account-menu-dropdown {
@@ -685,7 +709,7 @@ button:hover {
   padding: 0.3rem;
   border: 1px solid rgb(38 57 63 / 12%);
   border-radius: 10px;
-  background: #fff;
+  background: #eeeded;
   box-shadow: 0 8px 24px rgb(25 45 50 / 14%);
 }
 
@@ -719,7 +743,9 @@ button:hover {
   border-radius: 7px;
   background: transparent;
   color: #a14e3b;
-  font: 600 0.8rem Manrope, sans-serif;
+  font:
+    600 0.8rem Manrope,
+    sans-serif;
   text-align: left;
   cursor: pointer;
 }
@@ -737,9 +763,14 @@ button:hover {
   border-radius: 999px;
   background: #fff;
   color: #42585d;
-  font: 600 0.76rem Manrope, sans-serif;
+  font:
+    600 0.76rem Manrope,
+    sans-serif;
   cursor: pointer;
-  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
 }
 
 .theme-toggle:hover {
@@ -794,12 +825,24 @@ body.workpanel-page.dark-mode .project-card {
   box-shadow: 0 4px 12px rgb(0 0 0 / 20%);
 }
 
-body.workpanel-page.dark-mode .project-card.note-yellow { background: #51492e; }
-body.workpanel-page.dark-mode .project-card.note-lilac { background: #403858; }
-body.workpanel-page.dark-mode .project-card.note-peach { background: #563d31; }
-body.workpanel-page.dark-mode .project-card.note-green { background: #304b3c; }
-body.workpanel-page.dark-mode .project-card.note-blue { background: #2d4658; }
-body.workpanel-page.dark-mode .project-card.note-pink { background: #543746; }
+body.workpanel-page.dark-mode .project-card.note-yellow {
+  background: #51492e;
+}
+body.workpanel-page.dark-mode .project-card.note-lilac {
+  background: #403858;
+}
+body.workpanel-page.dark-mode .project-card.note-peach {
+  background: #563d31;
+}
+body.workpanel-page.dark-mode .project-card.note-green {
+  background: #304b3c;
+}
+body.workpanel-page.dark-mode .project-card.note-blue {
+  background: #2d4658;
+}
+body.workpanel-page.dark-mode .project-card.note-pink {
+  background: #543746;
+}
 
 body.workpanel-page.dark-mode .project-time-badge,
 body.workpanel-page.dark-mode .column-count,
@@ -947,7 +990,7 @@ body.workpanel-page.dark-mode .selection-feedback {
 .project-card .card-footer {
   margin-top: auto;
 }
-.account-name{
+.account-name {
   display: flex;
 }
 #project-dialog .project-controls {
@@ -986,18 +1029,22 @@ body.workpanel-page.dark-mode .selection-feedback {
   line-height: 1.4;
 }
 
-.project-control{
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    align-items: end;
-    gap: 0.65rem;
-    margin: 0.9rem 0 1.15rem;
-    padding: 0.85rem 1rem;
-    border: 1px solid rgb(39 142 128 / 16%);
-    border-radius: 12px;
-    background: linear-gradient(120deg, rgb(225 243 232 / 70%), rgb(225 239 251 / 58%));
+.project-control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: end;
+  gap: 0.65rem;
+  margin: 0.9rem 0 1.15rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid rgb(39 142 128 / 16%);
+  border-radius: 12px;
+  background: linear-gradient(
+    120deg,
+    rgb(225 243 232 / 70%),
+    rgb(225 239 251 / 58%)
+  );
 }
-#project-delete{
+#project-delete {
   display: flex;
   justify-content: space-between;
   color: #a14e3b;
@@ -1023,7 +1070,9 @@ body.workpanel-page.dark-mode .selection-feedback {
   border-radius: 8px;
   background-color: rgb(255 255 255 / 88%);
   color: #24383e;
-  font: 600 0.82rem Manrope, sans-serif;
+  font:
+    600 0.82rem Manrope,
+    sans-serif;
 }
 
 #project-dialog #project-status-select:focus-visible {
@@ -1040,10 +1089,14 @@ body.workpanel-page.dark-mode .selection-feedback {
   border-radius: 8px;
   background: #278e80;
   color: #fff;
-  font: 700 0.78rem Manrope, sans-serif;
+  font:
+    700 0.78rem Manrope,
+    sans-serif;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 150ms ease, transform 150ms ease;
+  transition:
+    background-color 150ms ease,
+    transform 150ms ease;
 }
 
 #project-dialog #save-project-status:hover:not(:disabled) {
@@ -1065,10 +1118,14 @@ body.workpanel-page.dark-mode .selection-feedback {
   border-radius: 8px;
   background: transparent;
   color: #a14e3b;
-  font: 700 0.78rem Manrope, sans-serif;
+  font:
+    700 0.78rem Manrope,
+    sans-serif;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 150ms ease, color 150ms ease;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
 }
 
 #project-dialog #delete-project-button:hover {
@@ -1152,7 +1209,7 @@ body.workpanel-page.dark-mode .selection-feedback {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  /* gap: 8px; */
 }
 
 .project-category,
@@ -1332,7 +1389,7 @@ body.workpanel-page.dark-mode .selection-feedback {
   }
 
   .kanban-board {
-    grid-template-columns: repeat(4, minmax(270px, 1fr));
+    grid-template-columns: repeat(2, minmax(270px, 1fr));
   }
 }
 
@@ -1375,7 +1432,7 @@ body.workpanel-page.dark-mode .selection-feedback {
   }
 
   .kanban-board {
-    grid-template-columns: repeat(4, minmax(82vw, 1fr));
+    grid-template-columns: repeat(1, minmax(82vw, 1fr));
     gap: 12px;
     margin-right: -16px;
     padding-right: 16px;
