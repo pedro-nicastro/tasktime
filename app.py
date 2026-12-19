@@ -5,6 +5,8 @@ from datetime import datetime, timedelta, timezone
 from flask import Flask, render_template, request, redirect, url_for, make_response;
 import firebase_admin;
 from firebase_admin import credentials, auth, db;
+from flask_cors import CORS
+CORS(app)
 
 app = Flask(__name__)
 firebase_admin.initialize_app(credentials.Certificate("serviceAccountKey.json"),
