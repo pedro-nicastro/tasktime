@@ -7,6 +7,30 @@
   <meta name="theme-color" content="#f4f6f5">
   <title>Projetos | Timetask</title>
   <link rel="stylesheet" href="/static/styles/style.css">
+  <style>
+    .project-card.is-locked {
+      border: 2px solid #5b8f68;
+      box-shadow: 0 4px 14px rgb(46 110 64 / 14%);
+    }
+
+    .project-completed-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.55rem;
+      border-radius: 999px;
+      background: #e2f2e5;
+      color: #245d31;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .project-card.is-locked .project-card-description {
+      color: #53675a;
+    }
+  </style>
 </head>
 
 <body class="workpanel-page">
@@ -259,7 +283,11 @@
     function createProjectCard(project, index) {
       const card = document.createElement("article");
       card.className = "project-card " + noteColors[index % noteColors.length];
-      card.draggable = true;
+      card.draggable = project.status !== "done";
+      if (project.status === "done") {
+        card.classList.add("is-locked");
+        card.setAttribute("aria-label", "Projeto concluído e bloqueado. " + project.name);
+      }
       card.dataset.projectId = project.id;
 
       const topline = document.createElement("div");
@@ -267,6 +295,9 @@
       addText(topline, "span", "project-category", "PROJETO");
       const totalBadge = addText(topline, "span", "project-time-badge", formatHours(project.total_hours));
       totalBadge.setAttribute("aria-label", "Tempo total " + formatHours(project.total_hours));
+      if (project.status === "done") {
+        addText(topline, "span", "project-completed-badge", "✓ Concluído");
+      }
       card.appendChild(topline);
 
       addText(card, "h3", "", project.name);
@@ -325,6 +356,10 @@
     kanbanBoard.addEventListener("dragstart", (event) => {
       const card = event.target.closest(".project-card");
       if (!card) return;
+      if (card.closest(".kanban-column")?.dataset.status === "done") {
+        event.preventDefault();
+        return;
+      }
       draggedProjectId = card.dataset.projectId;
       event.dataTransfer.effectAllowed = "move";
       event.dataTransfer.setData("text/plain", draggedProjectId);
@@ -359,6 +394,14 @@
       if (!card || !statuses.includes(status)) return;
       const currentStatus = card.closest(".kanban-column")?.dataset.status;
       if (currentStatus === status) return;
+      if (currentStatus === "done") {
+        feedback.textContent = "Projetos concluídos estão bloqueados.";
+        return;
+      }
+      if (status === "done" && !window.confirm("Concluir este projeto? Depois disso, ele ficará bloqueado para alterações e só poderá ser excluído.")) {
+        return;
+      }
+     
 
       try {
         await apiRequest("/api/projects/" + encodeURIComponent(draggedProjectId), {
@@ -379,9 +422,23 @@
     }
 
     function renderTasks(project) {
+      const isCompleted = project.status === "done";
       document.getElementById("project-dialog-title").textContent = project.name;
       document.getElementById("project-description").textContent = project.description || "Sem descrição.";
-      document.getElementById("project-status-select").value = project.status || "ideas";
+      const statusSelect = document.getElementById("project-status-select");
+      const statusButton = document.getElementById("save-project-status");
+      statusSelect.value = project.status || "ideas";
+      statusSelect.disabled = isCompleted;
+      statusButton.disabled = isCompleted;
+      taskForm.querySelectorAll("input, textarea, button").forEach((control) => {
+        control.disabled = isCompleted;
+      });
+      document.getElementById("project-controls").classList.toggle("is-locked", isCompleted);
+      taskForm.closest(".task-entry-section").classList.toggle("is-locked", isCompleted);
+      if (isCompleted) {
+        document.getElementById("project-status-error").textContent = "Projeto concluído e bloqueado para alterações.";
+        document.getElementById("project-status-error").hidden = false;
+      }
       document.getElementById("project-status-error").hidden = true;
       document.getElementById("project-total-hours").textContent = formatHours(project.total_hours);
       document.getElementById("project-task-count").textContent = project.task_count + (project.task_count === 1 ? " tarefa" : " tarefas");
@@ -464,21 +521,33 @@
       if (!activeProjectId) return;
       const button = document.getElementById("save-project-status");
       const error = document.getElementById("project-status-error");
+      let isCompleted = false;
       error.hidden = true;
       button.disabled = true;
       try {
         const status = document.getElementById("project-status-select").value;
+        const projectResult = await apiRequest("/api/projects/" + encodeURIComponent(activeProjectId));
+        if (projectResult.project.status === "done") {
+          throw new Error("Projetos concluídos estão bloqueados e só podem ser excluídos.");
+        }
+        if (status === "done" && !window.confirm("Concluir este projeto? Depois disso, ele ficará bloqueado para alterações e só poderá ser excluído.")) {
+          return;
+        }
         await apiRequest("/api/projects/" + encodeURIComponent(activeProjectId), {
           method: "PATCH",
           body: JSON.stringify({ status })
         });
         feedback.textContent = "Status do projeto atualizado.";
+        const updatedProject = await apiRequest("/api/projects/" + encodeURIComponent(activeProjectId));
+        isCompleted = updatedProject.project.status === "done";
+        renderTasks(updatedProject.project);
         await loadProjects();
       } catch (requestError) {
         error.textContent = requestError.message;
         error.hidden = false;
       } finally {
-        button.disabled = false;
+        button.disabled = isCompleted;
+        document.getElementById("project-status-select").disabled = isCompleted;
       }
     });
 
@@ -500,6 +569,9 @@
       submit.disabled = true;
       try {
         const formData = new FormData(createProjectForm);
+        if (formData.get("status") === "done" && !window.confirm("Criar este projeto como concluído? Ele ficará bloqueado para alterações e só poderá ser excluído.")) {
+          return;
+        }
         const result = await apiRequest("/api/projects", {
           method: "POST",
           body: JSON.stringify(Object.fromEntries(formData.entries()))
