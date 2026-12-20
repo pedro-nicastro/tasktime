@@ -5,13 +5,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f6f5">
-  <title>Projetos | Timetask</title>
-  <link rel="stylesheet" href="/static/styles/style.css">
+  <title>Tarefas | Timetask</title>
+  <link rel="stylesheet" href="./static/styles/style.css">
+  <style>
+   
+  </style>
 </head>
 
 <body class="workpanel-page">
   <header class="workspace-header">
-    <a class="workspace-brand" href="/workpanel" aria-label="Timetask, painel de projetos">
+    <a class="workspace-brand" href="./workpanel" aria-label="Timetask, painel de tarefas">
       <span class="workspace-brand-mark" aria-hidden="true">TT</span>
       <span>Timetask</span>
     </a>
@@ -28,7 +31,7 @@
             <span class="theme-toggle-icon" aria-hidden="true">☾</span>
             <span class="theme-toggle-label">Modo escuro</span>
           </button>
-          <form action="/logout" method="post">
+          <form id="logout-form" action="./logout" method="post">
             <button type="submit" id="logout-button">Sair</button>
           </form>
         </div>
@@ -42,172 +45,175 @@
     <section class="dashboard-heading" aria-labelledby="page-title">
       <div>
         <span class="section-kicker">SEU ESPAÇO DE TRABALHO</span>
-        <h1 id="page-title">Projetos da equipe</h1>
-        <p>Crie projetos e registre o que foi feito em cada dia.</p>
+        <h1 id="page-title">Tarefas da equipe</h1>
+        <p>Crie tarefas e registre as horas trabalhadas em cada uma.</p>
       </div>
-      <button class="create-project-button" id="open-create-project" type="button">
-        <span aria-hidden="true">＋</span> Novo projeto
+      <button class="create-task-button" id="open-create-task" type="button">
+        <span aria-hidden="true">＋</span> Nova tarefa
       </button>
     </section>
     <div class="board-error" id="board-error" role="alert" hidden></div>
 
-    <section class="kanban-board" aria-label="Quadro Kanban de projetos">
-      <section class="kanban-column" data-status="ideas" aria-labelledby="ideas-title">
+    <section class="kanban-board" aria-label="Quadro Kanban de tarefas">
+      <section class="kanban-column" data-status="backlog" aria-labelledby="backlog-title">
         <header class="column-heading">
-          <span class="column-indicator indicator-ideas" aria-hidden="true"></span>
-          <h2 id="ideas-title">Ideias</h2><span class="column-count" id="count-ideas">0</span>
+          <span class="column-indicator indicator-backlog" aria-hidden="true"></span>
+          <h2 id="backlog-title">Backlog</h2><span class="column-count" id="count-backlog">0</span>
         </header>
-        <div class="project-list" id="projects-ideas"></div>
-        <p class="column-empty" id="empty-ideas">Nenhum projeto nesta coluna.</p>
+        <div class="task-board-list" id="tasks-backlog"></div>
+        <p class="column-empty" id="empty-backlog">Nenhuma tarefa nesta coluna.</p>
       </section>
 
-      <section class="kanban-column" data-status="planned" aria-labelledby="planned-title">
+      <section class="kanban-column" data-status="in_progress" aria-labelledby="in_progress-title">
         <header class="column-heading">
-          <span class="column-indicator indicator-planned" aria-hidden="true"></span>
-          <h2 id="planned-title">Planejados</h2><span class="column-count" id="count-planned">0</span>
+          <span class="column-indicator indicator-in_progress" aria-hidden="true"></span>
+          <h2 id="in_progress-title">Em andamento</h2><span class="column-count" id="count-in_progress">0</span>
         </header>
-        <div class="project-list" id="projects-planned"></div>
-        <p class="column-empty" id="empty-planned">Nenhum projeto nesta coluna.</p>
+        <div class="task-board-list" id="tasks-in_progress"></div>
+        <p class="column-empty" id="empty-in_progress">Nenhuma tarefa nesta coluna.</p>
       </section>
 
-      <section class="kanban-column" data-status="progress" aria-labelledby="progress-title">
+      <section class="kanban-column" data-status="review" aria-labelledby="review-title">
         <header class="column-heading">
-          <span class="column-indicator indicator-progress" aria-hidden="true"></span>
-          <h2 id="progress-title">Em andamento</h2><span class="column-count" id="count-progress">0</span>
+          <span class="column-indicator indicator-review" aria-hidden="true"></span>
+          <h2 id="review-title">Em revisão</h2><span class="column-count" id="count-review">0</span>
         </header>
-        <div class="project-list" id="projects-progress"></div>
-        <p class="column-empty" id="empty-progress">Nenhum projeto nesta coluna.</p>
+        <div class="task-board-list" id="tasks-review"></div>
+        <p class="column-empty" id="empty-review">Nenhuma tarefa nesta coluna.</p>
       </section>
 
-      <section class="kanban-column" data-status="done" aria-labelledby="done-title">
+      <section class="kanban-column" data-status="completed" aria-labelledby="completed-title">
         <header class="column-heading">
-          <span class="column-indicator indicator-done" aria-hidden="true"></span>
-          <h2 id="done-title">Concluídos</h2><span class="column-count" id="count-done">0</span>
+          <span class="column-indicator indicator-completed" aria-hidden="true"></span>
+          <h2 id="completed-title">Concluído</h2><span class="column-count" id="count-completed">0</span>
         </header>
-        <div class="project-list" id="projects-done"></div>
-        <p class="column-empty" id="empty-done">Nenhum projeto nesta coluna.</p>
+        <div class="task-board-list" id="tasks-completed"></div>
+        <p class="column-empty" id="empty-completed">Nenhuma tarefa nesta coluna.</p>
       </section>
     </section>
-    <p class="empty-state" id="empty-projects" hidden>Você ainda não criou nenhum projeto. Use “Novo projeto” para começar.</p>
+    <p class="empty-state" id="empty-hours-board" hidden>Você ainda não criou nenhuma tarefa. Use “Nova tarefa” para começar.</p>
     <p class="selection-feedback" id="selection-feedback" role="status" aria-live="polite"></p>
   </main>
 
-  <dialog class="workspace-dialog" id="create-project-dialog" aria-labelledby="create-project-title">
+  <dialog class="workspace-dialog" id="create-task-dialog" aria-labelledby="create-task-title">
     <div class="dialog-heading">
       <div>
-        <span class="section-kicker">NOVO QUADRO</span>
-        <h2 id="create-project-title">Criar projeto</h2>
+        <span class="section-kicker">NOVA TAREFA</span>
+        <h2 id="create-task-title">Criar tarefa</h2>
       </div>
-      <button class="dialog-close" type="button" data-close-dialog="create-project-dialog" aria-label="Fechar">×</button>
+      <button class="dialog-close" type="button" data-close-dialog="create-task-dialog" aria-label="Fechar">×</button>
     </div>
-    <form id="create-project-form">
+    <form id="create-task-form">
       <label class="dialog-field">
-        <span>Nome do projeto</span>
-        <input name="name" type="text" maxlength="100" placeholder="Ex.: Novo site" required>
+        <span>Nome da tarefa</span>
+        <input name="name" type="text" maxlength="100" placeholder="Ex.: Adicionar botão de exportar" required>
       </label>
       <label class="dialog-field">
         <span>Descrição breve</span>
-        <textarea name="description" rows="3" maxlength="500" placeholder="Qual é o objetivo deste projeto?"></textarea>
+        <textarea name="description" rows="3" maxlength="500" placeholder="Qual é o objetivo desta tarefa?"></textarea>
       </label>
       <label class="dialog-field">
         <span>Coluna inicial</span>
         <select name="status">
-          <option value="ideas">Ideias</option>
-          <option value="planned">Planejados</option>
-          <option value="progress">Em andamento</option>
-          <option value="done">Concluídos</option>
+          <option value="backlog">Backlog</option>
+          <option value="in_progress">Em andamento</option>
+          <option value="review">Em revisão</option>
+          <option value="completed">Concluído</option>
         </select>
       </label>
-      <p class="dialog-error" id="create-project-error" role="alert" hidden></p>
+      <p class="dialog-error" id="create-task-error" role="alert" hidden></p>
       <div class="dialog-actions">
-        <button class="secondary-action" type="button" data-close-dialog="create-project-dialog">Cancelar</button>
-        <button class="primary-action" type="submit">Criar projeto</button>
+        <button class="secondary-action" type="button" data-close-dialog="create-task-dialog">Cancelar</button>
+        <button class="primary-action" type="submit">Criar tarefa</button>
       </div>
     </form>
   </dialog>
 
-  <dialog class="workspace-dialog project-dialog" id="project-dialog" aria-labelledby="project-dialog-title">
+  <dialog class="workspace-dialog task-dialog" id="task-dialog" aria-labelledby="task-dialog-title">
     <div class="dialog-heading">
       <div>
-        <span class="section-kicker">DETALHES DO PROJETO</span>
-        <h2 id="project-dialog-title">Projeto</h2>
-        <p class="dialog-subtitle" id="project-description"></p>
+        <span class="section-kicker">DETALHES DA TAREFA</span>
+        <h2 id="task-dialog-title">Tarefa</h2>
+        <p class="dialog-subtitle" id="task-description"></p>
       </div>
-      <button class="dialog-close" type="button" data-close-dialog="project-dialog" aria-label="Fechar">×</button>
+      <button class="dialog-close" type="button" data-close-dialog="task-dialog" aria-label="Fechar">×</button>
     </div>
 
-    <section class="project-time-summary" aria-label="Resumo de horas">
+    <section class="task-time-summary" aria-label="Resumo de horas">
       <span class="time-summary-icon" aria-hidden="true">◷</span>
       <div>
-        <span class="time-summary-label">Tempo total do projeto</span>
-        <strong id="project-total-hours">0 h</strong>
+        <span class="time-summary-label">Tempo total</span>
+        <strong id="task-total-hours">0 h</strong>
       </div>
-      <span class="task-total-count" id="project-task-count">0 tarefas</span>
+      <span class="task-total-count" id="task-hours-count">0 registros</span>
     </section>
-    <section class="project-controls" id="project-controls" aria-label="Controles do projeto">
-      <section class="project-status-control" aria-label="Alterar status do projeto">
-        <label for="project-status-select">Status do projeto</label>
-        <select id="project-status-select">
-          <option value="ideas">Ideias</option>
-          <option value="planned">Planejados</option>
-          <option value="progress">Em andamento</option>
-          <option value="done">Concluídos</option>
+      <section class="task-controls" id="task-controls" aria-label="Controles da tarefa">
+      <section class="task-status-control" aria-label="Alterar status da tarefa">
+        <label for="task-status-select">Status da tarefa</label>
+        <select id="task-status-select">
+          <option value="backlog">Backlog</option>
+          <option value="in_progress">Em andamento</option>
+          <option value="review">Em revisão</option>
+          <option value="completed">Concluído</option>
         </select>
-        <button class="primary-action" id="save-project-status" type="button">Salvar status</button>
-        <p class="dialog-error" id="project-status-error" role="alert" hidden></p>
+        <button class="primary-action" id="save-task-status" type="button">Salvar status</button>
+        <p class="dialog-error" id="task-status-error" role="alert" hidden></p>
       </section>
-      <section class="project-delete" aria-label="Excluir projeto">
-        <p>Deseja excluir este projeto?</p>
-        <button class="primary-action" id="delete-project-button" type="button">Excluir projeto</button>
-        <p class="dialog-error" id="project-delete-error" role="alert" hidden></p>
+      <section class="task-delete" aria-label="Excluir tarefa">
+        <p>Deseja excluir esta tarefa?</p>
+        <button class="primary-action" id="delete-task-button" type="button">Excluir tarefa</button>
+        <p class="dialog-error" id="task-delete-error" role="alert" hidden></p>
       </section>
     </section>
-    <section class="task-entry-section" aria-labelledby="task-entry-title">
-      <h3 id="task-entry-title">Registrar o trabalho do dia</h3>
-      <form id="task-form" class="task-form">
+    <section class="hours-entry-section" aria-labelledby="hours-entry-title">
+      <h3 id="hours-entry-title">Registrar horas trabalhadas</h3>
+      <form id="hours-form" class="hours-form">
         <label class="dialog-field">
           <span>Data</span>
-          <input id="task-date" name="date" type="date" required>
+          <input id="hours-date" name="date" type="date" required>
         </label>
-        <label class="dialog-field task-hours-field">
+        <label class="dialog-field hours-value-field">
           <span>Horas</span>
           <input name="hours" type="number" min="0.25" max="24" step="0.25" placeholder="2" required>
         </label>
-        <label class="dialog-field task-description-field">
-          <span>O que foi feito?</span>
+        <label class="dialog-field hours-description-field">
+          <span>O que foi feito nessas horas?</span>
           <textarea name="description" rows="2" maxlength="500" placeholder="Descreva brevemente as atividades do dia" required></textarea>
         </label>
-        <p class="dialog-error task-error" id="task-error" role="alert" hidden></p>
-        <button class="primary-action task-submit" type="submit">Adicionar tarefa</button>
+        <p class="dialog-error hours-error" id="hours-error" role="alert" hidden></p>
+        <button class="primary-action hours-submit" type="submit">Adicionar horas</button>
       </form>
     </section>
 
-    <section class="task-history" aria-labelledby="task-history-title">
-      <div class="task-history-heading">
-        <h3 id="task-history-title">Tarefas registradas</h3>
-        <span id="task-list-count">0</span>
+    <section class="hours-history" aria-labelledby="hours-history-title">
+      <div class="hours-history-heading">
+        <h3 id="hours-history-title">Horas registradas</h3>
+        <span id="hours-count">0</span>
       </div>
-      <p class="task-empty" id="empty-tasks">Ainda não há tarefas neste projeto.</p>
-      <ol class="task-list" id="task-list"></ol>
+      <p class="task-empty" id="empty-hours">Ainda não há horas registradas nesta tarefa.</p>
+      <ol class="hours-list" id="hours-list"></ol>
     </section>
   </dialog>
 
   <script>
-    const statuses = ["ideas", "planned", "progress", "done"];
+    const API_URL = "https://tasktime-2i69.onrender.com";
+    document.getElementById("logout-form").action = API_URL + "/logout";
+
+    const statuses = ["backlog", "in_progress", "review", "completed"];
     const statusLabels = {
-      ideas: "Ideias",
-      planned: "Planejados",
-      progress: "Em andamento",
-      done: "Concluídos"
+      backlog: "Backlog",
+      in_progress: "Em andamento",
+      review: "Em revisão",
+      completed: "Concluído"
     };
     const noteColors = ["note-yellow", "note-lilac", "note-peach", "note-green", "note-blue", "note-pink"];
     const boardError = document.getElementById("board-error");
     const feedback = document.getElementById("selection-feedback");
-    const createProjectDialog = document.getElementById("create-project-dialog");
-    const projectDialog = document.getElementById("project-dialog");
-    const createProjectForm = document.getElementById("create-project-form");
-    const taskForm = document.getElementById("task-form");
-    let activeProjectId = null;
+    const createTaskDialog = document.getElementById("create-task-dialog");
+    const taskDialog = document.getElementById("task-dialog");
+    const createTaskForm = document.getElementById("create-task-form");
+    const hoursForm = document.getElementById("hours-form");
+    let activeTaskId = null;
 
     const themeToggle = document.getElementById("theme-toggle");
     const savedTheme = localStorage.getItem("timetask-theme");
@@ -225,7 +231,7 @@
     });
 
     async function apiRequest(url, options = {}) {
-      const response = await fetch(url, {
+      const response = await fetch(API_URL + url, {
         ...options,
         headers: {
           ...(options.body ? { "Content-Type": "application/json" } : {}),
@@ -256,63 +262,70 @@
       return element;
     }
 
-    function createProjectCard(project, index) {
+    function createTaskCard(task, index) {
       const card = document.createElement("article");
-      card.className = "project-card " + noteColors[index % noteColors.length];
-      card.draggable = true;
-      card.dataset.projectId = project.id;
+      card.className = "task-card " + noteColors[index % noteColors.length];
+      card.draggable = task.status !== "completed";
+      if (task.status === "completed") {
+        card.classList.add("is-locked");
+        card.setAttribute("aria-label", "Tarefa concluída e bloqueada. " + task.name);
+      }
+      card.dataset.taskId = task.id;
 
       const topline = document.createElement("div");
       topline.className = "card-topline";
-      addText(topline, "span", "project-category", "PROJETO");
-      const totalBadge = addText(topline, "span", "project-time-badge", formatHours(project.total_hours));
-      totalBadge.setAttribute("aria-label", "Tempo total " + formatHours(project.total_hours));
+      addText(topline, "span", "task-category", "TAREFA");
+      const totalBadge = addText(topline, "span", "task-time-badge", formatHours(task.total_hours));
+      totalBadge.setAttribute("aria-label", "Tempo total " + formatHours(task.total_hours));
+      if (task.status === "completed") {
+        addText(topline, "span", "task-completed-badge", "✓ Concluído");
+      }
       card.appendChild(topline);
 
-      addText(card, "h3", "", project.name);
-      addText(card, "p", "project-card-description", project.description || "Sem descrição.");
+      addText(card, "h3", "", task.name);
+      addText(card, "p", "task-card-description", task.description || "Sem descrição.");
 
       const tags = document.createElement("div");
       tags.className = "card-tags";
-      addText(tags, "span", "", (project.task_count || 0) + ((project.task_count || 0) === 1 ? " tarefa" : " tarefas"));
+      addText(tags, "span", "", (task.hours_count || 0) + ((task.hours_count || 0) === 1 ? " registro" : " registros"));
       addText(tags, "span", "", "Tempo registrado");
       card.appendChild(tags);
 
       const footer = document.createElement("footer");
       footer.className = "card-footer";
-      addText(footer, "span", "project-owner", statusLabels[project.status] || "Projeto");
-      const openButton = addText(footer, "button", "project-select", "Abrir projeto");
+      addText(footer, "span", "task-status-label", statusLabels[task.status] || "Tarefa");
+      const openButton = addText(footer, "button", "task-select", "Abrir tarefa");
       openButton.type = "button";
-      openButton.setAttribute("aria-label", "Abrir projeto " + project.name);
-      openButton.addEventListener("click", () => openProject(project.id));
+      openButton.setAttribute("aria-label", "Abrir tarefa " + task.name);
+      openButton.addEventListener("click", () => openTask(task.id));
       card.appendChild(footer);
       return card;
     }
 
-    function renderProjects(projects) {
-      const buckets = { ideas: [], planned: [], progress: [], done: [] };
-      projects.forEach((project) => {
-        const status = statuses.includes(project.status) ? project.status : "ideas";
-        buckets[status].push(project);
+    function renderTasksBoard(tasks) {
+      const buckets = { backlog: [], in_progress: [], review: [], completed: [] };
+      tasks.forEach((task) => {
+        const status = statuses.includes(task.status) ? task.status : "backlog";
+        buckets[status].push(task);
       });
 
       let index = 0;
       statuses.forEach((status) => {
-        const list = document.getElementById("projects-" + status);
+        const list = document.getElementById("tasks-" + status);
         const bucket = buckets[status];
         list.replaceChildren();
-        bucket.forEach((project) => list.appendChild(createProjectCard(project, index++)));
+        bucket.forEach((task) => list.appendChild(createTaskCard(task, index++)));
         document.getElementById("count-" + status).textContent = bucket.length;
         document.getElementById("empty-" + status).hidden = bucket.length > 0;
       });
-      document.getElementById("empty-projects").hidden = projects.length > 0;
+      document.getElementById("empty-hours-board").hidden = tasks.length > 0;
     }
 
-    async function loadProjects() {
+    async function loadTasks() {
       boardError.hidden = true;
       try {
-        const result = await apiRequest("/api/projects");
-        renderProjects(result.projects || []);
+        const result = await apiRequest("/api/tasks");
+        renderTasksBoard(result.tasks || []);
       } catch (error) {
         boardError.textContent = error.message;
         boardError.hidden = false;
@@ -320,23 +333,38 @@
     }
 
     const kanbanBoard = document.querySelector(".kanban-board");
-    let draggedProjectId = null;
+    let draggedTaskId = null;
+
+    function updateColumnCounts() {
+      statuses.forEach((status) => {
+        const list = document.getElementById("tasks-" + status);
+        const count = list.querySelectorAll(".task-card").length;
+        document.getElementById("count-" + status).textContent = count;
+        document.getElementById("empty-" + status).hidden = count > 0;
+      });
+      document.getElementById("empty-hours-board").hidden =
+        kanbanBoard.querySelectorAll(".task-card").length > 0;
+    }
 
     kanbanBoard.addEventListener("dragstart", (event) => {
-      const card = event.target.closest(".project-card");
+      const card = event.target.closest(".task-card");
       if (!card) return;
-      draggedProjectId = card.dataset.projectId;
+      if (card.closest(".kanban-column")?.dataset.status === "completed") {
+        event.preventDefault();
+        return;
+      }
+      draggedTaskId = card.dataset.taskId;
       event.dataTransfer.effectAllowed = "move";
-      event.dataTransfer.setData("text/plain", draggedProjectId);
+      event.dataTransfer.setData("text/plain", draggedTaskId);
       card.classList.add("is-dragging");
     });
 
     kanbanBoard.addEventListener("dragend", (event) => {
-      event.target.closest(".project-card")?.classList.remove("is-dragging");
+      event.target.closest(".task-card")?.classList.remove("is-dragging");
       kanbanBoard.querySelectorAll(".kanban-column.is-drop-target").forEach((column) => {
         column.classList.remove("is-drop-target");
       });
-      draggedProjectId = null;
+      draggedTaskId = null;
     });
 
     kanbanBoard.addEventListener("dragover", (event) => {
@@ -349,91 +377,116 @@
       });
     });
 
-    kanbanBoard.addEventListener("drop", async (event) => {
+    kanbanBoard.addEventListener("drop", (event) => {
       const column = event.target.closest(".kanban-column");
-      if (!column || !draggedProjectId) return;
+      if (!column || !draggedTaskId) return;
       event.preventDefault();
       const status = column.dataset.status;
-      const card = [...kanbanBoard.querySelectorAll(".project-card")]
-        .find((item) => item.dataset.projectId === draggedProjectId);
+      const taskId = draggedTaskId;
+      const card = [...kanbanBoard.querySelectorAll(".task-card")]
+        .find((item) => item.dataset.taskId === taskId);
       if (!card || !statuses.includes(status)) return;
       const currentStatus = card.closest(".kanban-column")?.dataset.status;
       if (currentStatus === status) return;
+      if (currentStatus === "completed") {
+        feedback.textContent = "Tarefas concluídas estão bloqueadas.";
+        return;
+      }
+      if (status === "completed" && !window.confirm("Concluir esta tarefa? Depois disso, ela ficará bloqueada para alterações e só poderá ser excluída.")) {
+        return;
+      }
 
-      try {
-        await apiRequest("/api/projects/" + encodeURIComponent(draggedProjectId), {
+      // Move o card no DOM imediatamente; a API salva em segundo plano.
+      document.getElementById("tasks-" + status).appendChild(card);
+      const statusLabel = card.querySelector(".task-status-label");
+      if (statusLabel) statusLabel.textContent = statusLabels[status];
+      updateColumnCounts();
+      feedback.textContent = "Tarefa movida.";
+
+      apiRequest("/api/tasks/" + encodeURIComponent(taskId), {
           method: "PATCH",
           body: JSON.stringify({ status })
-        });
-        feedback.textContent = "Projeto movido.";
-        await loadProjects();
-      } catch (error) {
+        }).catch(async (error) => {
         feedback.textContent = error.message;
-        await loadProjects();
-      }
+        await loadTasks();
+      });
     });
 
     function setTodayAsDefault() {
       const localDate = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-      document.getElementById("task-date").value = localDate;
+      document.getElementById("hours-date").value = localDate;
     }
 
-    function renderTasks(project) {
-      document.getElementById("project-dialog-title").textContent = project.name;
-      document.getElementById("project-description").textContent = project.description || "Sem descrição.";
-      document.getElementById("project-status-select").value = project.status || "ideas";
-      document.getElementById("project-status-error").hidden = true;
-      document.getElementById("project-total-hours").textContent = formatHours(project.total_hours);
-      document.getElementById("project-task-count").textContent = project.task_count + (project.task_count === 1 ? " tarefa" : " tarefas");
-      document.getElementById("task-list-count").textContent = project.task_count;
-      const taskList = document.getElementById("task-list");
-      taskList.replaceChildren();
-      (project.tasks || []).forEach((task) => {
-        const item = document.createElement("li");
-        item.className = "task-item";
-        const detail = document.createElement("div");
-        detail.className = "task-item-detail";
-        addText(detail, "time", "task-date", formatDate(task.date));
-        addText(detail, "p", "task-description", task.description);
-        item.appendChild(detail);
-        addText(item, "strong", "task-hours", formatHours(task.hours));
-        taskList.appendChild(item);
+    function renderTaskDetails(task) {
+      const isCompleted = task.status === "completed";
+      document.getElementById("task-dialog-title").textContent = task.name;
+      document.getElementById("task-description").textContent = task.description || "Sem descrição.";
+      const statusSelect = document.getElementById("task-status-select");
+      const statusButton = document.getElementById("save-task-status");
+      statusSelect.value = task.status || "backlog";
+      statusSelect.disabled = isCompleted;
+      statusButton.disabled = isCompleted;
+      hoursForm.querySelectorAll("input, textarea, button").forEach((control) => {
+        control.disabled = isCompleted;
       });
-      document.getElementById("empty-tasks").hidden = (project.tasks || []).length > 0;
+      document.getElementById("task-controls").classList.toggle("is-locked", isCompleted);
+      hoursForm.closest(".hours-entry-section").classList.toggle("is-locked", isCompleted);
+      if (isCompleted) {
+        document.getElementById("task-status-error").textContent = "Tarefa concluída e bloqueada para alterações.";
+        document.getElementById("task-status-error").hidden = false;
+      }
+      document.getElementById("task-status-error").hidden = true;
+      document.getElementById("task-total-hours").textContent = formatHours(task.total_hours);
+      document.getElementById("task-hours-count").textContent = task.hours_count + (task.hours_count === 1 ? " registro" : " registros");
+      document.getElementById("hours-count").textContent = task.hours_count;
+      const hoursList = document.getElementById("hours-list");
+      hoursList.replaceChildren();
+      (task.hours || []).forEach((hourEntry) => {
+        const item = document.createElement("li");
+        item.className = "hour-entry";
+        const detail = document.createElement("div");
+        detail.className = "hour-entry-detail";
+        addText(detail, "time", "hours-date", formatDate(hourEntry.date));
+        addText(detail, "p", "hours-entry-description", hourEntry.description);
+        item.appendChild(detail);
+        addText(item, "strong", "hours-value", formatHours(hourEntry.hours));
+        hoursList.appendChild(item);
+      });
+      document.getElementById("empty-hours").hidden = (task.hours || []).length > 0;
     }
 
-    async function openProject(projectId) {
-      activeProjectId = projectId;
-      document.getElementById("task-error").hidden = true;
-      taskForm.reset();
+    async function openTask(taskId) {
+      activeTaskId = taskId;
+      document.getElementById("hours-error").hidden = true;
+      hoursForm.reset();
       setTodayAsDefault();
-      projectDialog.showModal();
-      document.getElementById("project-dialog-title").textContent = "Carregando projeto...";
+      taskDialog.showModal();
+      document.getElementById("task-dialog-title").textContent = "Carregando tarefa...";
       try {
-        const result = await apiRequest("/api/projects/" + encodeURIComponent(projectId));
-        renderTasks(result.project);
+        const result = await apiRequest("/api/tasks/" + encodeURIComponent(taskId));
+        renderTaskDetails(result.task);
       } catch (error) {
-        document.getElementById("project-dialog-title").textContent = "Não foi possível abrir";
-        document.getElementById("task-error").textContent = error.message;
-        document.getElementById("task-error").hidden = false;
+        document.getElementById("task-dialog-title").textContent = "Não foi possível abrir";
+        document.getElementById("hours-error").textContent = error.message;
+        document.getElementById("hours-error").hidden = false;
       }
     }
 
-    async function deleteProject(projectId) {
-      if (!projectId) return;
-      const button = document.getElementById("delete-project-button");
-      const error = document.getElementById("project-delete-error");
+    async function deleteTask(taskId) {
+      if (!taskId) return;
+      const button = document.getElementById("delete-task-button");
+      const error = document.getElementById("task-delete-error");
       error.hidden = true;
 
-      if (!window.confirm("Excluir este projeto e todas as tarefas registradas nele?")) return;
+      if (!window.confirm("Excluir esta tarefa e todas as horas registradas nela?")) return;
 
       button.disabled = true;
       try {
-        await apiRequest("/api/projects/" + encodeURIComponent(projectId), { method: "DELETE" });
-        feedback.textContent = "Projeto excluído.";
-        projectDialog.close();
-        activeProjectId = null;
-        await loadProjects();
+        await apiRequest("/api/tasks/" + encodeURIComponent(taskId), { method: "DELETE" });
+        feedback.textContent = "Tarefa excluída.";
+        taskDialog.close();
+        activeTaskId = null;
+        await loadTasks();
       } catch (requestError) {
         error.textContent = requestError.message;
         error.hidden = false;
@@ -443,10 +496,10 @@
     }
 
     function logout() {
-      fetch("/logout", { method: "POST" })
+      fetch(API_URL + "/logout", { method: "POST" })
         .then((response) => {
           if (response.ok) {
-            window.location.href = "/";
+            window.location.href = "./";
           } else {
             feedback.textContent = "Não foi possível sair. Tente novamente.";
           }
@@ -456,58 +509,73 @@
         });
     }
 
-    document.getElementById("delete-project-button").addEventListener("click", () => {
-      deleteProject(activeProjectId);
+    document.getElementById("delete-task-button").addEventListener("click", () => {
+      deleteTask(activeTaskId);
     });
 
-    document.getElementById("save-project-status").addEventListener("click", async () => {
-      if (!activeProjectId) return;
-      const button = document.getElementById("save-project-status");
-      const error = document.getElementById("project-status-error");
+    document.getElementById("save-task-status").addEventListener("click", async () => {
+      if (!activeTaskId) return;
+      const button = document.getElementById("save-task-status");
+      const error = document.getElementById("task-status-error");
+      let isCompleted = false;
       error.hidden = true;
       button.disabled = true;
       try {
-        const status = document.getElementById("project-status-select").value;
-        await apiRequest("/api/projects/" + encodeURIComponent(activeProjectId), {
+        const status = document.getElementById("task-status-select").value;
+        const taskResult = await apiRequest("/api/tasks/" + encodeURIComponent(activeTaskId));
+        if (taskResult.task.status === "completed") {
+          throw new Error("Tarefas concluídas estão bloqueadas e só podem ser excluídas.");
+        }
+        if (status === "completed" && !window.confirm("Concluir esta tarefa? Depois disso, ela ficará bloqueada para alterações e só poderá ser excluída.")) {
+          return;
+        }
+        await apiRequest("/api/tasks/" + encodeURIComponent(activeTaskId), {
           method: "PATCH",
           body: JSON.stringify({ status })
         });
-        feedback.textContent = "Status do projeto atualizado.";
-        await loadProjects();
+        feedback.textContent = "Status da tarefa atualizado.";
+        const updatedTask = await apiRequest("/api/tasks/" + encodeURIComponent(activeTaskId));
+        isCompleted = updatedTask.task.status === "completed";
+        renderTaskDetails(updatedTask.task);
+        await loadTasks();
       } catch (requestError) {
         error.textContent = requestError.message;
         error.hidden = false;
       } finally {
-        button.disabled = false;
+        button.disabled = isCompleted;
+        document.getElementById("task-status-select").disabled = isCompleted;
       }
     });
 
-    document.getElementById("open-create-project").addEventListener("click", () => {
-      createProjectForm.reset();
-      document.getElementById("create-project-error").hidden = true;
-      createProjectDialog.showModal();
+    document.getElementById("open-create-task").addEventListener("click", () => {
+      createTaskForm.reset();
+      document.getElementById("create-task-error").hidden = true;
+      createTaskDialog.showModal();
     });
 
     document.querySelectorAll("[data-close-dialog]").forEach((button) => {
       button.addEventListener("click", () => document.getElementById(button.dataset.closeDialog).close());
     });
 
-    createProjectForm.addEventListener("submit", async (event) => {
+    createTaskForm.addEventListener("submit", async (event) => {
       event.preventDefault();
-      const submit = createProjectForm.querySelector("button[type=submit]");
-      const error = document.getElementById("create-project-error");
+      const submit = createTaskForm.querySelector("button[type=submit]");
+      const error = document.getElementById("create-task-error");
       error.hidden = true;
       submit.disabled = true;
       try {
-        const formData = new FormData(createProjectForm);
-        const result = await apiRequest("/api/projects", {
+        const formData = new FormData(createTaskForm);
+        if (formData.get("status") === "completed" && !window.confirm("Criar esta tarefa como concluída? Ela ficará bloqueada para alterações e só poderá ser excluída.")) {
+          return;
+        }
+        const result = await apiRequest("/api/tasks", {
           method: "POST",
           body: JSON.stringify(Object.fromEntries(formData.entries()))
         });
-        createProjectDialog.close();
-        feedback.textContent = "Projeto criado.";
-        await loadProjects();
-        if (result.project && result.project.id) await openProject(result.project.id);
+        createTaskDialog.close();
+        feedback.textContent = "Tarefa criada.";
+        await loadTasks();
+        if (result.task && result.task.id) await openTask(result.task.id);
       } catch (requestError) {
         error.textContent = requestError.message;
         error.hidden = false;
@@ -516,30 +584,30 @@
       }
     });
 
-    taskForm.addEventListener("submit", async (event) => {
+    hoursForm.addEventListener("submit", async (event) => {
       event.preventDefault();
-      if (!activeProjectId) return;
-      const submit = taskForm.querySelector("button[type=submit]");
-      const error = document.getElementById("task-error");
+      if (!activeTaskId) return;
+      const submit = hoursForm.querySelector("button[type=submit]");
+      const error = document.getElementById("hours-error");
       error.hidden = true;
       submit.disabled = true;
       try {
-        const formData = new FormData(taskForm);
-        const task = {
+        const formData = new FormData(hoursForm);
+        const hourEntry = {
           date: formData.get("date"),
           description: formData.get("description"),
           hours: Number(formData.get("hours"))
         };
-        await apiRequest("/api/projects/" + encodeURIComponent(activeProjectId) + "/tasks", {
+        await apiRequest("/api/tasks/" + encodeURIComponent(activeTaskId) + "/hours", {
           method: "POST",
-          body: JSON.stringify(task)
+          body: JSON.stringify(hourEntry)
         });
-        feedback.textContent = "Tarefa registrada.";
-        taskForm.reset();
+        feedback.textContent = "Horas registradas.";
+        hoursForm.reset();
         setTodayAsDefault();
-        const result = await apiRequest("/api/projects/" + encodeURIComponent(activeProjectId));
-        renderTasks(result.project);
-        await loadProjects();
+        const result = await apiRequest("/api/tasks/" + encodeURIComponent(activeTaskId));
+        renderTaskDetails(result.task);
+        await loadTasks();
       } catch (requestError) {
         error.textContent = requestError.message;
         error.hidden = false;
@@ -548,7 +616,7 @@
       }
     });
 
-    loadProjects();
+    loadTasks();
   </script>
 </body>
 
