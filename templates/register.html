@@ -6,13 +6,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#102b35">
   <title>Criar sua conta | Timetask</title>
-  <link rel="stylesheet" href="/static/styles/style.css">
+  <link rel="stylesheet" href="./static/styles/style.css">
 </head>
 
 <body>
   <main class="login-layout">
     <section class="brand-panel" aria-label="Timetask">
-      <a class="brand" href="/" aria-label="Timetask, página inicial">
+      <a class="brand" href="./" aria-label="Timetask, página inicial">
         <span class="brand-mark" aria-hidden="true">TT</span>
         <span class="brand-name">Timetask</span>
       </a>
@@ -63,24 +63,26 @@
 
         <p id="erro" role="alert" aria-live="polite"></p>
 
-        <p class="security-note">Já tem uma conta? <a class="text-link" href="/">Entrar</a></p>
+        <p class="security-note">Já tem uma conta? <a class="text-link" href="./">Entrar</a></p>
       </div>
 
       <footer class="form-footer">
         <span>© 2026 Timetask</span>
-        <a href="/privacidade">Privacidade</a>
+        <a href="./privacidade">Privacidade</a>
       </footer>
     </section>
   </main>
 </body>
 
 <script>
+  const API_URL = "https://tasktime-2i69.onrender.com";
+
   document.getElementById("form-register").addEventListener("submit", async (e) => {
     e.preventDefault();
     const error = document.getElementById("erro");
     error.textContent = "";
     try {
-      const r = await fetch("/api/register", {
+      const r = await fetch(API_URL + "/api/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -94,7 +96,7 @@
         error.textContent = resp.error || "Não foi possível criar a conta.";
         return;
       }
-      window.location.href = "/";
+      window.location.href = "./";
     } catch {
       error.textContent = "Não foi possível concluir o cadastro. Tente novamente.";
     }
