@@ -266,6 +266,9 @@
       const card = document.createElement("article");
       card.className = "task-card " + noteColors[index % noteColors.length];
       card.draggable = task.status !== "completed";
+      card.tabIndex = 0;
+      card.setAttribute("role", "button");
+      card.setAttribute("aria-label", "Abrir detalhes da tarefa " + task.name);
       if (task.status === "completed") {
         card.classList.add("is-locked");
         card.setAttribute("aria-label", "Tarefa concluída e bloqueada. " + task.name);
@@ -294,11 +297,13 @@
       const footer = document.createElement("footer");
       footer.className = "card-footer";
       addText(footer, "span", "task-status-label", statusLabels[task.status] || "Tarefa");
-      const openButton = addText(footer, "button", "task-select", "Abrir tarefa");
-      openButton.type = "button";
-      openButton.setAttribute("aria-label", "Abrir tarefa " + task.name);
-      openButton.addEventListener("click", () => openTask(task.id));
       card.appendChild(footer);
+      card.addEventListener("click", () => openTask(task.id));
+      card.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        openTask(task.id);
+      });
       return card;
     }
 
@@ -573,7 +578,6 @@
           body: JSON.stringify(Object.fromEntries(formData.entries()))
         });
         createTaskDialog.close();
-        feedback.textContent = "Tarefa criada.";
         await loadTasks();
         if (result.task && result.task.id) await openTask(result.task.id);
       } catch (requestError) {
