@@ -808,12 +808,12 @@ body.workpanel-page.dark-mode .column-empty,
 body.workpanel-page.dark-mode .task-card p,
 body.workpanel-page.dark-mode .task-card .card-tags,
 body.workpanel-page.dark-mode .task-card .task-status-label {
-  color: #d1d8d3;
+  color: #d8e0e2;
 }
 
 body.workpanel-page.dark-mode .kanban-column {
-  border-color: #304246;
-  background: #182629;
+  border-color: #35484c;
+  background: #1b2a2e;
 }
 
 body.workpanel-page.dark-mode .column-heading {
@@ -837,67 +837,65 @@ body.workpanel-page.dark-mode .indicator-completed {
 }
 
 body.workpanel-page.dark-mode .task-card {
-  border-color: rgb(235 242 238 / 16%);
-  box-shadow: 0 5px 14px rgb(0 0 0 / 28%);
+  border-color: rgb(225 235 232 / 24%);
+  box-shadow: 0 5px 14px rgb(0 0 0 / 24%);
 }
 
 body.workpanel-page.dark-mode .task-card.note-yellow {
-  border-color: #826c2a;
-  background: #302a1a;
+  border-color: #8b7950;
+  background: #51472d;
 }
 body.workpanel-page.dark-mode .task-card.note-lilac {
-  border-color: #725696;
-  background: #2b2239;
+  border-color: #806b9e;
+  background: #483b59;
 }
 body.workpanel-page.dark-mode .task-card.note-peach {
-  border-color: #965a40;
-  background: #34231d;
+  border-color: #9d725d;
+  background: #543c31;
 }
 body.workpanel-page.dark-mode .task-card.note-green {
-  border-color: #3f7955;
-  background: #1c3027;
+  border-color: #648c70;
+  background: #304b39;
 }
 body.workpanel-page.dark-mode .task-card.note-blue {
-  border-color: #3b6e96;
-  background: #1a2939;
+  border-color: #688aa0;
+  background: #30495a;
 }
 body.workpanel-page.dark-mode .task-card.note-pink {
-  border-color: #82476e;
-  background: #32202f;
+  border-color: #936d84;
+  background: #4d3948;
 }
 
 body.workpanel-page.dark-mode .task-card h3 {
-  color: #f3f6fb;
+  color: #f0f3f4;
 }
 
 body.workpanel-page.dark-mode .task-card p,
 body.workpanel-page.dark-mode .task-card .task-status-label {
-  color: #ccd6e2;
+  color: #d6dfe2;
 }
 
 body.workpanel-page.dark-mode .task-card .card-tags {
-  color: #d6deea;
+  color: #dce4e6;
 }
 
 body.workpanel-page.dark-mode .task-card .card-tags span:first-child {
-  border: 1px solid #9669c9;
-  background: #352447;
-  color: #e4c2ff;
+  border: 1px solid #9b83b4;
+  background: #493b59;
+  color: #eee0f8;
   font-weight: 700;
 }
 
 body.workpanel-page.dark-mode .task-card .card-tags span:last-child {
-  border: 1px solid #3e86ad;
-  background: #1c3341;
-  color: #9ae0ff;
+  border: 1px solid #718fa2;
+  background: #304858;
+  color: #d5e8f2;
   font-weight: 700;
 }
 
 body.workpanel-page.dark-mode .task-card:hover {
-  border-color: rgb(196 226 255 / 58%);
+  border-color: rgb(207 224 220 / 55%);
   box-shadow:
-    0 0 0 1px rgb(152 218 255 / 20%),
-    0 0 18px rgb(91 176 255 / 14%),
     0 12px 24px rgb(0 0 0 / 34%);
 }
 
@@ -916,10 +914,9 @@ body.workpanel-page.dark-mode .hours-history-heading > span {
 }
 
 body.workpanel-page.dark-mode .task-time-badge {
-  border-color: #00bd91;
-  background: #073b34;
-  box-shadow: 0 0 12px rgb(0 232 176 / 18%);
-  color: #72ffda;
+  border-color: #6c9e8c;
+  background: #294b41;
+  color: #d1f0e1;
   font-weight: 800;
 }
 
@@ -947,7 +944,7 @@ body.workpanel-page.dark-mode .hours-history-heading {
 body.workpanel-page.dark-mode .dialog-subtitle,
 body.workpanel-page.dark-mode .time-summary-label,
 body.workpanel-page.dark-mode .task-empty {
-  color: #afc0bc;
+  color: #ccd8d7;
 }
 
 body.workpanel-page.dark-mode .task-time-summary,
@@ -1044,7 +1041,7 @@ body.workpanel-page.dark-mode .workspace-dialog::backdrop {
 
 body.workpanel-page.dark-mode .empty-state,
 body.workpanel-page.dark-mode .selection-feedback {
-  color: #c2d0cc;
+  color: #d0dad8;
 }
 
 .task-card {
