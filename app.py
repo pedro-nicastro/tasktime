@@ -132,7 +132,7 @@ def api_tasks():
   user = current_session_user()
   if not user: 
     return {'error': 'Usuário não autenticado.'}, 401
-  tasks_ref = db.reference(f"projects/{user['uid']}")  # Legacy Firebase root retained for existing records.
+  projects_ref = db.reference(f"projects/{user['uid']}")
   if request.method == 'GET':
     try:
       stored_tasks = tasks_ref.get()
@@ -141,7 +141,7 @@ def api_tasks():
         for task_id, task_record in stored_tasks.items():
           if not isinstance(task_record, dict):
             continue
-          hour_entries = task_record.get('tasks') or {}  # Legacy child key stores hour records.
+          hour_entries = task_record.get('tasks') or {}  
           task_list.append({
             'id': task_id,
             'name': task_record.get('name', 'Tarefa sem nome'),
@@ -154,8 +154,8 @@ def api_tasks():
       task_list.sort(key=lambda item: item['created_at'], reverse=True)
       return {'tasks': task_list}
     except Exception:
-      app.logger.exception('Não foi possível recuperar as tarefas.')
-      return {'error': 'Não foi possível recuperar as tarefas.'}, 500
+      app.logger.exception('Não foi possível recuperar os projetos.')
+      return {'error': 'Não foi possível recuperar os projetos.'}, 500
     
   data = request.get_json(silent=True)
   if not isinstance(data, dict):
@@ -170,11 +170,12 @@ def api_tasks():
   if not isinstance(status, str) or status not in TASK_STATUSES:
     return {'error': 'Escolha uma coluna válida para a tarefa.'}, 400
   task_record = {
+
     'name': name.strip(),
     'description': description.strip(),
     'status': status,
     'created_at': datetime.now(timezone.utc).isoformat(timespec='seconds'),
-    'tasks': {}  # Keep existing Firebase schema so earlier records remain readable.
+    'tasks': {}  
   }
   task_ref = tasks_ref.push()
   try:
@@ -200,6 +201,7 @@ def api_task(task_id):
   if request.method == 'PATCH':
     data = request.get_json(silent=True)
     status = data.get('status') if isinstance(data, dict) else None
+
     if not isinstance(status, str) or status not in TASK_STATUSES:
       return {'error': 'Escolha uma coluna válida para a tarefa.'}, 400
     task_ref = db.reference(f'projects/{user["uid"]}/{task_id}')
@@ -230,6 +232,7 @@ def api_task(task_id):
     except Exception:
       app.logger.exception('Não foi possível excluir a tarefa.')
       return {'error': 'Não foi possível excluir a tarefa.'}, 500
+
   try:
     task_record = db.reference(f'projects/{user["uid"]}/{task_id}').get()
   except Exception:
@@ -290,6 +293,7 @@ def api_task_hours(task_id):
     hours_ref = task_ref.child('tasks')  # Legacy child key stores hour records.
     hour_ref = hours_ref.push()
     hour_entry = {
+
       'description': description.strip(),
       'date': task_date,
       'hours': round(hours, 2),

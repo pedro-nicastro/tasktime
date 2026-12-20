@@ -346,6 +346,17 @@
         kanbanBoard.querySelectorAll(".task-card").length > 0;
     }
 
+    function updateColumnCounts() {
+      statuses.forEach((status) => {
+        const list = document.getElementById("projects-" + status);
+        const count = list.querySelectorAll(".project-card").length;
+        document.getElementById("count-" + status).textContent = count;
+        document.getElementById("empty-" + status).hidden = count > 0;
+      });
+      document.getElementById("empty-projects").hidden =
+        kanbanBoard.querySelectorAll(".project-card").length > 0;
+    }
+
     kanbanBoard.addEventListener("dragstart", (event) => {
       const card = event.target.closest(".task-card");
       if (!card) return;
