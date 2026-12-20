@@ -20,19 +20,34 @@
     </a>
     <!--  <div class="workspace-header-actions"> -->
     <div class="workspace-account">
-      <span class="account-avatar" aria-hidden="true">{{ (user.display_name or user.email or 'U')[0]|upper }}</span>
-      <span class="account-name">{{ user.display_name or user.email or 'Usuário' }}</span>
       <details class="account-menu">
         <summary class="account-menu-toggle" aria-label="Abrir menu da conta">
-          <span aria-hidden="true">▾</span>
+          <span class="account-avatar" aria-hidden="true">{{ (user.display_name or user.email or 'U')[0]|upper }}</span>
+          <span class="account-name">{{ user.display_name or user.email or 'Usuário' }}</span>
+          <svg class="account-menu-chevron" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="m5 7.5 5 5 5-5"></path>
+          </svg>
         </summary>
         <div class="account-menu-dropdown">
+          <div class="account-menu-profile">
+            <span class="account-avatar" aria-hidden="true">{{ (user.display_name or user.email or 'U')[0]|upper }}</span>
+            <div class="account-menu-identity">
+              <strong>{{ user.display_name or 'Usuário' }}</strong>
+              <span>{{ user.email }}</span>
+            </div>
+          </div>
           <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false">
             <span class="theme-toggle-icon" aria-hidden="true">☾</span>
             <span class="theme-toggle-label">Modo escuro</span>
+            <span class="theme-toggle-switch" aria-hidden="true"><span></span></span>
           </button>
           <form id="logout-form" action="./logout" method="post">
-            <button type="submit" id="logout-button">Sair</button>
+            <button type="submit" id="logout-button">
+              <svg class="logout-icon" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M8 3.5H4.5v13H8M11 6l4 4-4 4M7 10h8"></path>
+              </svg>
+              <span>Sair</span>
+            </button>
           </form>
         </div>
       </details>
@@ -214,6 +229,16 @@
     const createTaskForm = document.getElementById("create-task-form");
     const hoursForm = document.getElementById("hours-form");
     let activeTaskId = null;
+    let feedbackTimeoutId = null;
+
+    function showFeedback(message) {
+      window.clearTimeout(feedbackTimeoutId);
+      feedback.textContent = message;
+      feedbackTimeoutId = window.setTimeout(() => {
+        feedback.textContent = "";
+        feedbackTimeoutId = null;
+      }, 4000);
+    }
 
     const themeToggle = document.getElementById("theme-toggle");
     const savedTheme = localStorage.getItem("timetask-theme");
@@ -266,6 +291,9 @@
       const card = document.createElement("article");
       card.className = "task-card " + noteColors[index % noteColors.length];
       card.draggable = task.status !== "completed";
+      card.tabIndex = 0;
+      card.setAttribute("role", "button");
+      card.setAttribute("aria-label", "Abrir detalhes da tarefa " + task.name);
       if (task.status === "completed") {
         card.classList.add("is-locked");
         card.setAttribute("aria-label", "Tarefa concluída e bloqueada. " + task.name);
@@ -274,9 +302,12 @@
 
       const topline = document.createElement("div");
       topline.className = "card-topline";
-      addText(topline, "span", "task-category", "TAREFA");
-      const totalBadge = addText(topline, "span", "task-time-badge", formatHours(task.total_hours));
+      const toplineDetails = document.createElement("div");
+      toplineDetails.className = "card-topline-details";
+      addText(toplineDetails, "span", "task-category", "TAREFA");
+      const totalBadge = addText(toplineDetails, "span", "task-time-badge", formatHours(task.total_hours));
       totalBadge.setAttribute("aria-label", "Tempo total " + formatHours(task.total_hours));
+      topline.appendChild(toplineDetails);
       if (task.status === "completed") {
         addText(topline, "span", "task-completed-badge", "✓ Concluído");
       }
@@ -291,14 +322,12 @@
       addText(tags, "span", "", "Tempo registrado");
       card.appendChild(tags);
 
-      const footer = document.createElement("footer");
-      footer.className = "card-footer";
-      addText(footer, "span", "task-status-label", statusLabels[task.status] || "Tarefa");
-      const openButton = addText(footer, "button", "task-select", "Abrir tarefa");
-      openButton.type = "button";
-      openButton.setAttribute("aria-label", "Abrir tarefa " + task.name);
-      openButton.addEventListener("click", () => openTask(task.id));
-      card.appendChild(footer);
+      card.addEventListener("click", () => openTask(task.id));
+      card.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        openTask(task.id);
+      });
       return card;
     }
 
@@ -346,17 +375,6 @@
         kanbanBoard.querySelectorAll(".task-card").length > 0;
     }
 
-    function updateColumnCounts() {
-      statuses.forEach((status) => {
-        const list = document.getElementById("projects-" + status);
-        const count = list.querySelectorAll(".project-card").length;
-        document.getElementById("count-" + status).textContent = count;
-        document.getElementById("empty-" + status).hidden = count > 0;
-      });
-      document.getElementById("empty-projects").hidden =
-        kanbanBoard.querySelectorAll(".project-card").length > 0;
-    }
-
     kanbanBoard.addEventListener("dragstart", (event) => {
       const card = event.target.closest(".task-card");
       if (!card) return;
@@ -400,7 +418,7 @@
       const currentStatus = card.closest(".kanban-column")?.dataset.status;
       if (currentStatus === status) return;
       if (currentStatus === "completed") {
-        feedback.textContent = "Tarefas concluídas estão bloqueadas.";
+        showFeedback("Tarefas concluídas estão bloqueadas.");
         return;
       }
       if (status === "completed" && !window.confirm("Concluir esta tarefa? Depois disso, ela ficará bloqueada para alterações e só poderá ser excluída.")) {
@@ -412,13 +430,13 @@
       const statusLabel = card.querySelector(".task-status-label");
       if (statusLabel) statusLabel.textContent = statusLabels[status];
       updateColumnCounts();
-      feedback.textContent = "Tarefa movida.";
+      showFeedback("Tarefa movida.");
 
       apiRequest("/api/tasks/" + encodeURIComponent(taskId), {
           method: "PATCH",
           body: JSON.stringify({ status })
         }).catch(async (error) => {
-        feedback.textContent = error.message;
+        showFeedback(error.message);
         await loadTasks();
       });
     });
@@ -494,7 +512,7 @@
       button.disabled = true;
       try {
         await apiRequest("/api/tasks/" + encodeURIComponent(taskId), { method: "DELETE" });
-        feedback.textContent = "Tarefa excluída.";
+        showFeedback("Tarefa excluída.");
         taskDialog.close();
         activeTaskId = null;
         await loadTasks();
@@ -512,11 +530,11 @@
           if (response.ok) {
             window.location.href = "./";
           } else {
-            feedback.textContent = "Não foi possível sair. Tente novamente.";
+            showFeedback("Não foi possível sair. Tente novamente.");
           }
         })
         .catch(() => {
-          feedback.textContent = "Não foi possível sair. Tente novamente.";
+          showFeedback("Não foi possível sair. Tente novamente.");
         });
     }
 
@@ -544,7 +562,7 @@
           method: "PATCH",
           body: JSON.stringify({ status })
         });
-        feedback.textContent = "Status da tarefa atualizado.";
+        showFeedback("Status da tarefa atualizado.");
         const updatedTask = await apiRequest("/api/tasks/" + encodeURIComponent(activeTaskId));
         isCompleted = updatedTask.task.status === "completed";
         renderTaskDetails(updatedTask.task);
@@ -584,7 +602,6 @@
           body: JSON.stringify(Object.fromEntries(formData.entries()))
         });
         createTaskDialog.close();
-        feedback.textContent = "Tarefa criada.";
         await loadTasks();
         if (result.task && result.task.id) await openTask(result.task.id);
       } catch (requestError) {
@@ -613,7 +630,7 @@
           method: "POST",
           body: JSON.stringify(hourEntry)
         });
-        feedback.textContent = "Horas registradas.";
+        showFeedback("Horas registradas.");
         hoursForm.reset();
         setTodayAsDefault();
         const result = await apiRequest("/api/tasks/" + encodeURIComponent(activeTaskId));
