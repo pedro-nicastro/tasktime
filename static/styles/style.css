@@ -104,7 +104,7 @@ body {
 }
 .eyebrow {
   color: #639f95;
-  font-size: 11px;
+  font-size: 11.7px;
   font-weight: 700;
   letter-spacing: 2px;
 }
@@ -122,7 +122,7 @@ body {
   max-width: 390px;
   margin: 0;
   color: #b4c6c8;
-  font-size: 16px;
+  font-size: 17px;
   line-height: 1.8;
 }
 .panel-footer {
@@ -130,7 +130,7 @@ body {
   align-items: center;
   gap: 10px;
   color: #a8babc;
-  font-size: 12px;
+  font-size: 12.7px;
 }
 .status-dot {
   width: 8px;
@@ -173,7 +173,7 @@ body {
 .form-heading p {
   margin: 0;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 14.8px;
 }
 
 .field {
@@ -183,7 +183,7 @@ label {
   display: block;
   margin-bottom: 9px;
   color: #263b42;
-  font-size: 13px;
+  font-size: 13.8px;
   font-weight: 600;
 }
 .label-row {
@@ -204,7 +204,7 @@ input {
   background: #fff;
   color: var(--ink);
   font: inherit;
-  font-size: 14px;
+  font-size: 14.8px;
   transition:
     border-color 150ms,
     box-shadow 150ms;
@@ -218,7 +218,7 @@ input:focus {
 }
 .text-link {
   color: var(--teal);
-  font-size: 12px;
+  font-size: 12.7px;
   font-weight: 600;
   text-decoration: none;
 }
@@ -263,14 +263,14 @@ a:focus-visible {
   gap: 8px;
   margin: 28px 0 0;
   color: #849195;
-  font-size: 11px;
+  font-size: 11.7px;
 }
 #erro {
   color: #c62828;
 }
 .security-note span {
   color: var(--teal);
-  font-size: 10px;
+  font-size: 10.6px;
 }
 .form-footer {
   display: flex;
@@ -278,7 +278,7 @@ a:focus-visible {
   width: min(100%, 410px);
   padding-top: 24px;
   color: #9aa5a7;
-  font-size: 11px;
+  font-size: 11.7px;
 }
 .form-footer a {
   color: inherit;
@@ -309,7 +309,7 @@ a:focus-visible {
     color: var(--teal);
   }
   .form-heading h2 {
-    font-size: 29px;
+    font-size: 30.7px;
   }
 }
 
@@ -374,7 +374,7 @@ button:hover {
   border-radius: 10px;
   background: #102b35;
   color: #c7ede4;
-  font-size: 12px;
+  font-size: 12.7px;
   letter-spacing: -0.5px;
 }
 
@@ -383,7 +383,7 @@ button:hover {
   align-items: center;
   gap: 10px;
   color: #52636a;
-  font-size: 13px;
+  font-size: 13.8px;
 }
 
 .account-avatar {
@@ -394,7 +394,7 @@ button:hover {
   border-radius: 50%;
   background: #d9eee7;
   color: #176c60;
-  font-size: 12px;
+  font-size: 12.7px;
   font-weight: 700;
 }
 
@@ -421,7 +421,7 @@ button:hover {
 
 .section-kicker {
   color: #39877b;
-  font-size: 10px;
+  font-size: 10.6px;
   font-weight: 700;
   letter-spacing: 1.8px;
 }
@@ -438,7 +438,7 @@ button:hover {
 .dashboard-heading p {
   margin: 0;
   color: #77858a;
-  font-size: 14px;
+  font-size: 14.8px;
 }
 
 .selection-summary {
@@ -452,12 +452,12 @@ button:hover {
   border-radius: 10px;
   background: #fff;
   color: #627278;
-  font-size: 12px;
+  font-size: 12.7px;
 }
 
 .selection-number {
   color: #147d70;
-  font-size: 19px;
+  font-size: 20.1px;
   font-weight: 700;
 }
 
@@ -509,7 +509,7 @@ button:hover {
   border-radius: 8px;
   background: #fff;
   color: #8b989b;
-  font-size: 20px;
+  font-size: 21.2px;
 }
 
 .search-box input {
@@ -518,7 +518,7 @@ button:hover {
   border: 0;
   outline: 0;
   background: transparent;
-  font-size: 13px;
+  font-size: 13.8px;
 }
 
 .search-box input:focus {
@@ -539,7 +539,7 @@ button:hover {
 .board-hint {
   margin-left: auto;
   color: #879396;
-  font-size: 11px;
+  font-size: 11.7px;
 }
 
 .kanban-board {
@@ -580,16 +580,16 @@ button:hover {
   border-radius: 50%;
 }
 
-.indicator-ideas {
+.indicator-backlog {
   background: #9b83ce;
 }
-.indicator-planned {
-  background: #e3a253;
-}
-.indicator-progress {
+.indicator-in_progress {
   background: #528fc6;
 }
-.indicator-done {
+.indicator-review {
+  background: #e3a253;
+}
+.indicator-completed {
   background: #54a987;
 }
 
@@ -602,16 +602,16 @@ button:hover {
   border-radius: 7px;
   background: #fff;
   color: #7d8a8d;
-  font-size: 11px;
+  font-size: 11.7px;
   font-weight: 600;
 }
 
-.project-list {
+.task-board-list {
   display: grid;
   gap: 12px;
 }
 
-.project-card {
+.task-card {
   position: relative;
   padding: 15px 14px 12px;
   border: 1px solid rgb(38 57 63 / 7%);
@@ -623,22 +623,22 @@ button:hover {
     outline-color 150ms ease;
 }
 
-.project-card:hover {
+.task-card:hover {
   z-index: 1;
   transform: translateY(-2px) rotate(-0.3deg);
   box-shadow: 0 8px 18px rgb(25 45 50 / 10%);
 }
 
-.project-card.is-selected {
+.task-card.is-selected {
   outline: 2px solid #278e80;
   outline-offset: 1px;
 }
 
-.project-card[hidden] {
+.task-card[hidden] {
   display: none !important;
 }
 
-.project-card.is-dragging {
+.task-card.is-dragging {
   opacity: 0.45;
 }
 
@@ -647,12 +647,12 @@ button:hover {
   align-items: center;
   gap: 0.55rem;
 }
-.project-card.is-locked {
+.task-card.is-locked {
   border: 2px solid #5b8f68;
   box-shadow: 0 4px 14px rgb(46 110 64 / 14%);
 }
 
-.project-completed-badge {
+.task-completed-badge {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -660,13 +660,13 @@ button:hover {
   border-radius: 999px;
   background: #e2f2e5;
   color: #245d31;
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.03em;
   text-transform: uppercase;
 }
 
-.project-card.is-locked .project-card-description {
+.task-card.is-locked .task-card-description {
   color: #53675a;
 }
 
@@ -682,7 +682,7 @@ button:hover {
   border: 1px solid rgb(38 57 63 / 13%);
   border-radius: 50%;
   color: #42585d;
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   cursor: pointer;
   list-style: none;
   transition:
@@ -779,7 +779,7 @@ button:hover {
 }
 
 .theme-toggle-icon {
-  font-size: 1rem;
+  font-size: 1.1rem;
   line-height: 1;
 }
 
@@ -799,15 +799,15 @@ body.workpanel-page.dark-mode .workspace-brand,
 body.workpanel-page.dark-mode .account-name,
 body.workpanel-page.dark-mode .dashboard-heading h1,
 body.workpanel-page.dark-mode .kanban-column h2,
-body.workpanel-page.dark-mode .project-card h3 {
+body.workpanel-page.dark-mode .task-card h3 {
   color: #e7efed;
 }
 
 body.workpanel-page.dark-mode .dashboard-heading p,
 body.workpanel-page.dark-mode .column-empty,
-body.workpanel-page.dark-mode .project-card p,
-body.workpanel-page.dark-mode .project-card .card-tags,
-body.workpanel-page.dark-mode .project-card .project-owner {
+body.workpanel-page.dark-mode .task-card p,
+body.workpanel-page.dark-mode .task-card .card-tags,
+body.workpanel-page.dark-mode .task-card .task-status-label {
   color: #b2c2be;
 }
 
@@ -820,38 +820,38 @@ body.workpanel-page.dark-mode .column-heading {
   border-color: rgb(220 238 233 / 10%);
 }
 
-body.workpanel-page.dark-mode .project-card {
+body.workpanel-page.dark-mode .task-card {
   border-color: rgb(255 255 255 / 10%);
   box-shadow: 0 4px 12px rgb(0 0 0 / 20%);
 }
 
-body.workpanel-page.dark-mode .project-card.note-yellow {
+body.workpanel-page.dark-mode .task-card.note-yellow {
   background: #51492e;
 }
-body.workpanel-page.dark-mode .project-card.note-lilac {
+body.workpanel-page.dark-mode .task-card.note-lilac {
   background: #403858;
 }
-body.workpanel-page.dark-mode .project-card.note-peach {
+body.workpanel-page.dark-mode .task-card.note-peach {
   background: #563d31;
 }
-body.workpanel-page.dark-mode .project-card.note-green {
+body.workpanel-page.dark-mode .task-card.note-green {
   background: #304b3c;
 }
-body.workpanel-page.dark-mode .project-card.note-blue {
+body.workpanel-page.dark-mode .task-card.note-blue {
   background: #2d4658;
 }
-body.workpanel-page.dark-mode .project-card.note-pink {
+body.workpanel-page.dark-mode .task-card.note-pink {
   background: #543746;
 }
 
-body.workpanel-page.dark-mode .project-time-badge,
+body.workpanel-page.dark-mode .task-time-badge,
 body.workpanel-page.dark-mode .column-count,
-body.workpanel-page.dark-mode .task-history-heading > span {
+body.workpanel-page.dark-mode .hours-history-heading > span {
   background: rgb(255 255 255 / 10%);
   color: #dce9e5;
 }
 
-body.workpanel-page.dark-mode .project-select,
+body.workpanel-page.dark-mode .task-select,
 body.workpanel-page.dark-mode .theme-toggle,
 body.workpanel-page.dark-mode .account-menu-toggle {
   border-color: rgb(220 238 233 / 16%);
@@ -868,7 +868,7 @@ body.workpanel-page.dark-mode .workspace-dialog {
 body.workpanel-page.dark-mode .workspace-dialog h2,
 body.workpanel-page.dark-mode .workspace-dialog h3,
 body.workpanel-page.dark-mode .workspace-dialog label,
-body.workpanel-page.dark-mode .task-history-heading {
+body.workpanel-page.dark-mode .hours-history-heading {
   color: #e7efed;
 }
 
@@ -878,39 +878,39 @@ body.workpanel-page.dark-mode .task-empty {
   color: #afc0bc;
 }
 
-body.workpanel-page.dark-mode .project-time-summary,
-body.workpanel-page.dark-mode .task-form,
-body.workpanel-page.dark-mode .task-item {
+body.workpanel-page.dark-mode .task-time-summary,
+body.workpanel-page.dark-mode .hours-form,
+body.workpanel-page.dark-mode .hour-entry {
   border-color: rgb(220 238 233 / 12%);
   background: #203236;
   color: #e7efed;
 }
 
-body.workpanel-page.dark-mode .project-status-control {
+body.workpanel-page.dark-mode .task-status-control {
   border-color: rgb(125 201 183 / 22%);
   background: linear-gradient(120deg, rgb(41 79 69 / 75%), rgb(38 67 82 / 72%));
 }
 
-body.workpanel-page.dark-mode #project-dialog .project-status-control label {
+body.workpanel-page.dark-mode #task-dialog .task-status-control label {
   color: #d5e3df;
 }
 
-body.workpanel-page.dark-mode #project-dialog #project-status-select {
+body.workpanel-page.dark-mode #task-dialog #task-status-select {
   border-color: rgb(220 238 233 / 18%);
   background-color: #172629;
   color: #e7efed;
 }
 
-body.workpanel-page.dark-mode .project-delete {
+body.workpanel-page.dark-mode .task-delete {
   border-color: rgb(237 142 119 / 24%);
   background: rgb(87 52 48 / 54%);
 }
 
-body.workpanel-page.dark-mode .project-delete p {
+body.workpanel-page.dark-mode .task-delete p {
   color: #efb8a8;
 }
 
-body.workpanel-page.dark-mode #project-dialog .project-delete p {
+body.workpanel-page.dark-mode #task-dialog .task-delete p {
   color: #efb8a8;
 }
 
@@ -961,7 +961,7 @@ body.workpanel-page.dark-mode .selection-feedback {
   color: #c2d0cc;
 }
 
-.project-card {
+.task-card {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -969,7 +969,7 @@ body.workpanel-page.dark-mode .selection-feedback {
   min-height: 236px;
 }
 
-.project-card h3 {
+.task-card h3 {
   display: -webkit-box;
   min-height: 2.6em;
   max-height: 2.6em;
@@ -978,7 +978,7 @@ body.workpanel-page.dark-mode .selection-feedback {
   -webkit-line-clamp: 2;
 }
 
-.project-card p {
+.task-card p {
   display: -webkit-box;
   min-height: 38px;
   max-height: 38px;
@@ -987,13 +987,13 @@ body.workpanel-page.dark-mode .selection-feedback {
   -webkit-line-clamp: 2;
 }
 
-.project-card .card-footer {
+.task-card .card-footer {
   margin-top: auto;
 }
 .account-name {
   display: flex;
 }
-#project-dialog .project-controls {
+#task-dialog .task-controls {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(150px, 190px);
   align-items: stretch;
@@ -1001,7 +1001,7 @@ body.workpanel-page.dark-mode .selection-feedback {
   margin: 0.9rem 0 1.15rem;
 }
 
-#project-dialog .project-status-control {
+#task-dialog .task-status-control {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: end;
@@ -1012,7 +1012,7 @@ body.workpanel-page.dark-mode .selection-feedback {
   border-radius: 12px;
 }
 
-#project-dialog .project-delete {
+#task-dialog .task-delete {
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -1022,14 +1022,14 @@ body.workpanel-page.dark-mode .selection-feedback {
   border-radius: 12px;
 }
 
-#project-dialog .project-delete p {
+#task-dialog .task-delete p {
   margin: 0;
   color: #814333;
-  font-size: 0.76rem;
+  font-size: 0.8rem;
   line-height: 1.4;
 }
 
-.project-control {
+.task-control {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: end;
@@ -1044,23 +1044,23 @@ body.workpanel-page.dark-mode .selection-feedback {
     rgb(225 239 251 / 58%)
   );
 }
-#project-delete {
+#task-delete {
   display: flex;
   justify-content: space-between;
   color: #a14e3b;
 }
 
-#project-dialog .project-status-control label {
+#task-dialog .task-status-control label {
   display: block;
   grid-column: 1;
   grid-row: 1;
   margin-bottom: 0.35rem;
   color: #42585d;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 700;
 }
 
-#project-dialog #project-status-select {
+#task-dialog #task-status-select {
   grid-column: 1;
   grid-row: 2;
   flex: 1;
@@ -1075,12 +1075,12 @@ body.workpanel-page.dark-mode .selection-feedback {
     sans-serif;
 }
 
-#project-dialog #project-status-select:focus-visible {
+#task-dialog #task-status-select:focus-visible {
   outline: 2px solid #278e80;
   outline-offset: 2px;
 }
 
-#project-dialog #save-project-status {
+#task-dialog #save-task-status {
   grid-column: 2;
   grid-row: 2;
   min-height: 2.45rem;
@@ -1099,17 +1099,17 @@ body.workpanel-page.dark-mode .selection-feedback {
     transform 150ms ease;
 }
 
-#project-dialog #save-project-status:hover:not(:disabled) {
+#task-dialog #save-task-status:hover:not(:disabled) {
   background: #20796e;
   transform: translateY(-1px);
 }
 
-#project-dialog #save-project-status:disabled {
+#task-dialog #save-task-status:disabled {
   opacity: 0.6;
   cursor: wait;
 }
 
-#project-dialog #delete-project-button {
+#task-dialog #delete-task-button {
   grid-column: 3;
   grid-row: 2;
   min-height: 2.45rem;
@@ -1128,57 +1128,57 @@ body.workpanel-page.dark-mode .selection-feedback {
     color 150ms ease;
 }
 
-#project-dialog #delete-project-button:hover {
+#task-dialog #delete-task-button:hover {
   background: #a14e3b;
   color: #fff;
 }
 
-#project-dialog #project-status-error {
+#task-dialog #task-status-error {
   grid-column: 1 / -1;
   grid-row: 3;
   margin: 0;
   color: #a14e3b;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
 }
 
 @media (max-width: 520px) {
-  #project-dialog .project-controls {
+  #task-dialog .task-controls {
     grid-template-columns: 1fr;
   }
 
-  #project-dialog .project-status-control {
+  #task-dialog .task-status-control {
     grid-template-columns: 1fr 1fr;
     gap: 0.55rem;
   }
 
-  #project-dialog .project-status-control label {
+  #task-dialog .task-status-control label {
     grid-column: 1 / -1;
     grid-row: 1;
   }
 
-  #project-dialog #project-status-select {
+  #task-dialog #task-status-select {
     grid-column: 1 / -1;
     grid-row: 2;
   }
 
-  #project-dialog #save-project-status {
+  #task-dialog #save-task-status {
     grid-column: 1;
     grid-row: 3;
     width: 100%;
   }
 
-  #project-dialog #delete-project-button {
+  #task-dialog #delete-task-button {
     grid-column: 2;
     grid-row: 3;
     width: 100%;
   }
 
-  #project-dialog #project-status-error {
+  #task-dialog #task-status-error {
     grid-row: 4;
   }
 }
 
-.kanban-column.is-drop-target .project-list {
+.kanban-column.is-drop-target .task-board-list {
   outline: 2px dashed #278e80;
   outline-offset: 3px;
   border-radius: 9px;
@@ -1212,21 +1212,21 @@ body.workpanel-page.dark-mode .selection-feedback {
   /* gap: 8px; */
 }
 
-.project-category,
+.task-category,
 .priority,
-.done-label {
-  font-size: 9px;
+.completed-label {
+  font-size: 9.5px;
   font-weight: 700;
   letter-spacing: 0.25px;
 }
 
-.project-category {
+.task-category {
   color: #627278;
   text-transform: uppercase;
 }
 
 .priority,
-.done-label {
+.completed-label {
   padding: 4px 6px;
   border-radius: 5px;
   background: rgb(255 255 255 / 62%);
@@ -1244,11 +1244,11 @@ body.workpanel-page.dark-mode .selection-feedback {
 .priority-low {
   color: #567864;
 }
-.done-label {
+.completed-label {
   color: #267453;
 }
 
-.project-card h3 {
+.task-card h3 {
   margin: 13px 0 6px;
   color: #24383e;
   font:
@@ -1256,11 +1256,11 @@ body.workpanel-page.dark-mode .selection-feedback {
     sans-serif;
 }
 
-.project-card p {
+.task-card p {
   min-height: 38px;
   margin: 0;
   color: #5e6e72;
-  font-size: 11px;
+  font-size: 11.7px;
   line-height: 1.55;
 }
 
@@ -1277,7 +1277,7 @@ body.workpanel-page.dark-mode .selection-feedback {
   border-radius: 5px;
   background: rgb(255 255 255 / 58%);
   color: #667579;
-  font-size: 9px;
+  font-size: 9.5px;
 }
 
 .card-footer {
@@ -1286,12 +1286,12 @@ body.workpanel-page.dark-mode .selection-feedback {
   border-top: 1px solid rgb(57 75 79 / 10%);
 }
 
-.project-owner {
+.task-status-label {
   display: flex;
   align-items: center;
   gap: 6px;
   color: #667579;
-  font-size: 10px;
+  font-size: 10.6px;
 }
 
 .owner-avatar {
@@ -1302,7 +1302,7 @@ body.workpanel-page.dark-mode .selection-feedback {
   border: 2px solid rgb(255 255 255 / 80%);
   border-radius: 50%;
   color: #fff;
-  font-size: 7px;
+  font-size: 7.4px;
   font-weight: 700;
 }
 
@@ -1319,7 +1319,7 @@ body.workpanel-page.dark-mode .selection-feedback {
   background: #628fc0;
 }
 
-.project-select {
+.task-select {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1338,14 +1338,14 @@ body.workpanel-page.dark-mode .selection-feedback {
   cursor: pointer;
 }
 
-.project-select:hover,
-.project-select[aria-pressed="true"] {
+.task-select:hover,
+.task-select[aria-pressed="true"] {
   border-color: #147d70;
   background: #147d70;
   color: #fff;
 }
 
-.project-select:focus-visible,
+.task-select:focus-visible,
 .filter-button:focus-visible,
 .clear-selection:focus-visible,
 .search-box:focus-within {
@@ -1356,7 +1356,7 @@ body.workpanel-page.dark-mode .selection-feedback {
 .empty-state {
   margin: 22px 0;
   color: #77858a;
-  font-size: 13px;
+  font-size: 13.8px;
   text-align: center;
 }
 
@@ -1364,7 +1364,7 @@ body.workpanel-page.dark-mode .selection-feedback {
   min-height: 18px;
   margin: 8px 0 0;
   color: #63757a;
-  font-size: 11px;
+  font-size: 11.7px;
 }
 
 .visually-hidden {
@@ -1405,11 +1405,11 @@ body.workpanel-page.dark-mode .selection-feedback {
 
   .account-name {
     max-width: 34vw;
-    font-size: 11px;
+    font-size: 11.7px;
   }
 
   .dashboard-heading h1 {
-    font-size: 28px;
+    font-size: 29.7px;
   }
 
   .dashboard-heading p {
@@ -1443,7 +1443,7 @@ body.workpanel-page.dark-mode .selection-feedback {
   display: none !important;
 }
 
-.create-project-button,
+.create-task-button,
 .dialog-close,
 .primary-action,
 .secondary-action {
@@ -1460,21 +1460,21 @@ body.workpanel-page.dark-mode .selection-feedback {
     sans-serif;
 }
 
-.create-project-button,
+.create-task-button,
 .primary-action {
   padding: 0 16px;
   background: #147d70;
   color: #fff;
 }
 
-.create-project-button:hover,
+.create-task-button:hover,
 .primary-action:hover {
   background: #10695e;
 }
 
-.create-project-button span {
+.create-task-button span {
   margin-right: 7px;
-  font-size: 17px;
+  font-size: 18px;
 }
 
 .board-error {
@@ -1484,7 +1484,7 @@ body.workpanel-page.dark-mode .selection-feedback {
   border-radius: 8px;
   background: #fff1ef;
   color: #a3362f;
-  font-size: 13px;
+  font-size: 13.8px;
 }
 
 .column-empty {
@@ -1493,20 +1493,20 @@ body.workpanel-page.dark-mode .selection-feedback {
   border: 1px dashed #d5dfdc;
   border-radius: 8px;
   color: #8a9799;
-  font-size: 11px;
+  font-size: 11.7px;
   text-align: center;
 }
 
-.project-time-badge {
+.task-time-badge {
   padding: 4px 7px;
   border-radius: 6px;
   background: rgb(255 255 255 / 65%);
   color: #327c70;
-  font-size: 10px;
+  font-size: 10.6px;
   font-weight: 700;
 }
 
-.project-card-description {
+.task-card-description {
   min-height: 0 !important;
 }
 
@@ -1553,7 +1553,7 @@ body.workpanel-page.dark-mode .selection-feedback {
   border: 1px solid #e2e9e7;
   background: #fff;
   color: #64767a;
-  font-size: 22px;
+  font-size: 23.3px;
 }
 
 .dialog-close:hover {
@@ -1565,7 +1565,7 @@ body.workpanel-page.dark-mode .selection-feedback {
   gap: 7px;
   margin: 0 0 15px;
   color: #354a50;
-  font-size: 12px;
+  font-size: 12.7px;
   font-weight: 600;
 }
 
@@ -1619,21 +1619,21 @@ body.workpanel-page.dark-mode .selection-feedback {
 .dialog-error {
   margin: 4px 0 0;
   color: #b42318;
-  font-size: 12px;
+  font-size: 12.7px;
 }
 
-.project-dialog {
+.task-dialog {
   width: min(700px, calc(100vw - 32px));
 }
 
 .dialog-subtitle {
   margin: 8px 0 0;
   color: #758489;
-  font-size: 12px;
+  font-size: 12.7px;
   line-height: 1.5;
 }
 
-.project-time-summary {
+.task-time-summary {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -1652,20 +1652,20 @@ body.workpanel-page.dark-mode .selection-feedback {
   border-radius: 10px;
   background: #d9eee7;
   color: #147d70;
-  font-size: 22px;
+  font-size: 23.3px;
 }
 
-.project-time-summary div {
+.task-time-summary div {
   display: grid;
   gap: 3px;
 }
 
 .time-summary-label {
   color: #6f7e82;
-  font-size: 10px;
+  font-size: 10.6px;
 }
 
-.project-time-summary strong {
+.task-time-summary strong {
   color: #176c60;
   font:
     700 20px Manrope,
@@ -1675,11 +1675,11 @@ body.workpanel-page.dark-mode .selection-feedback {
 .task-total-count {
   margin-left: auto;
   color: #728185;
-  font-size: 11px;
+  font-size: 11.7px;
 }
 
-.task-entry-section h3,
-.task-history-heading h3 {
+.hours-entry-section h3,
+.hours-history-heading h3 {
   margin: 0;
   color: #2b4046;
   font:
@@ -1687,7 +1687,7 @@ body.workpanel-page.dark-mode .selection-feedback {
     sans-serif;
 }
 
-.task-form {
+.hours-form {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 130px;
   gap: 0 12px;
@@ -1698,32 +1698,32 @@ body.workpanel-page.dark-mode .selection-feedback {
   background: #fafcfb;
 }
 
-.task-description-field,
-.task-error,
-.task-submit {
+.hours-description-field,
+.hours-error,
+.hours-submit {
   grid-column: 1 / -1;
 }
 
-.task-form .dialog-field {
+.hours-form .dialog-field {
   margin-bottom: 11px;
 }
 
-.task-submit {
+.hours-submit {
   justify-self: end;
 }
 
-.task-history {
+.hours-history {
   margin-top: 25px;
 }
 
-.task-history-heading {
+.hours-history-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 10px;
 }
 
-.task-history-heading span {
+.hours-history-heading span {
   display: grid;
   min-width: 23px;
   height: 23px;
@@ -1731,11 +1731,11 @@ body.workpanel-page.dark-mode .selection-feedback {
   border-radius: 7px;
   background: #edf3f1;
   color: #607176;
-  font-size: 10px;
+  font-size: 10.6px;
   font-weight: 700;
 }
 
-.task-list {
+.hours-list {
   display: grid;
   gap: 8px;
   margin: 0;
@@ -1743,7 +1743,7 @@ body.workpanel-page.dark-mode .selection-feedback {
   list-style: none;
 }
 
-.task-item {
+.hour-entry {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1754,26 +1754,26 @@ body.workpanel-page.dark-mode .selection-feedback {
   background: #fff;
 }
 
-.task-item-detail {
+.hour-entry-detail {
   display: grid;
   gap: 4px;
   min-width: 0;
 }
 
-.task-date {
+.hours-date {
   color: #7c8a8e;
-  font-size: 10px;
+  font-size: 10.6px;
 }
 
 .task-description {
   margin: 0;
   color: #354a50;
-  font-size: 12px;
+  font-size: 12.7px;
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
 
-.task-hours {
+.hours-value {
   flex: 0 0 auto;
   color: #147d70;
   font:
@@ -1787,7 +1787,7 @@ body.workpanel-page.dark-mode .selection-feedback {
   border: 1px dashed #dce5e2;
   border-radius: 8px;
   color: #7b898d;
-  font-size: 11px;
+  font-size: 11.7px;
   text-align: center;
 }
 
@@ -1797,7 +1797,7 @@ body.workpanel-page.dark-mode .selection-feedback {
 }
 
 @media (max-width: 560px) {
-  .create-project-button {
+  .create-task-button {
     align-self: stretch;
   }
 
@@ -1805,30 +1805,30 @@ body.workpanel-page.dark-mode .selection-feedback {
     padding: 20px 17px;
   }
 
-  .task-form {
+  .hours-form {
     grid-template-columns: minmax(0, 1fr) 105px;
     padding: 12px;
   }
 
-  .task-item {
+  .hour-entry {
     align-items: flex-start;
   }
 }
-.project-card.note-yellow {
+.task-card.note-yellow {
   background: rgb(255 225 112 / 58%);
 }
-.project-card.note-lilac {
+.task-card.note-lilac {
   background: rgb(196 167 255 / 54%);
 }
-.project-card.note-peach {
+.task-card.note-peach {
   background: rgb(255 178 122 / 54%);
 }
-.project-card.note-green {
+.task-card.note-green {
   background: rgb(137 218 161 / 54%);
 }
-.project-card.note-blue {
+.task-card.note-blue {
   background: rgb(133 190 241 / 56%);
 }
-.project-card.note-pink {
+.task-card.note-pink {
   background: rgb(242 153 190 / 54%);
 }
