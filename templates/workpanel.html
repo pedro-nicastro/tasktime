@@ -335,6 +335,17 @@
     const kanbanBoard = document.querySelector(".kanban-board");
     let draggedProjectId = null;
 
+    function updateColumnCounts() {
+      statuses.forEach((status) => {
+        const list = document.getElementById("projects-" + status);
+        const count = list.querySelectorAll(".project-card").length;
+        document.getElementById("count-" + status).textContent = count;
+        document.getElementById("empty-" + status).hidden = count > 0;
+      });
+      document.getElementById("empty-projects").hidden =
+        kanbanBoard.querySelectorAll(".project-card").length > 0;
+    }
+
     kanbanBoard.addEventListener("dragstart", (event) => {
       const card = event.target.closest(".project-card");
       if (!card) return;
@@ -366,13 +377,14 @@
       });
     });
 
-    kanbanBoard.addEventListener("drop", async (event) => {
+    kanbanBoard.addEventListener("drop", (event) => {
       const column = event.target.closest(".kanban-column");
       if (!column || !draggedProjectId) return;
       event.preventDefault();
       const status = column.dataset.status;
+      const projectId = draggedProjectId;
       const card = [...kanbanBoard.querySelectorAll(".project-card")]
-        .find((item) => item.dataset.projectId === draggedProjectId);
+        .find((item) => item.dataset.projectId === projectId);
       if (!card || !statuses.includes(status)) return;
       const currentStatus = card.closest(".kanban-column")?.dataset.status;
       if (currentStatus === status) return;
@@ -383,19 +395,21 @@
       if (status === "done" && !window.confirm("Concluir este projeto? Depois disso, ele ficará bloqueado para alterações e só poderá ser excluído.")) {
         return;
       }
-     
 
-      try {
-        await apiRequest("/api/projects/" + encodeURIComponent(draggedProjectId), {
+      // Move o card no DOM imediatamente; a API salva em segundo plano.
+      document.getElementById("projects-" + status).appendChild(card);
+      const statusLabel = card.querySelector(".project-owner");
+      if (statusLabel) statusLabel.textContent = statusLabels[status];
+      updateColumnCounts();
+      feedback.textContent = "Projeto movido.";
+
+      apiRequest("/api/projects/" + encodeURIComponent(projectId), {
           method: "PATCH",
           body: JSON.stringify({ status })
-        });
-        feedback.textContent = "Projeto movido.";
-        await loadProjects();
-      } catch (error) {
+        }).catch(async (error) => {
         feedback.textContent = error.message;
         await loadProjects();
-      }
+      });
     });
 
     function setTodayAsDefault() {
