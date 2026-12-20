@@ -214,6 +214,16 @@
     const createTaskForm = document.getElementById("create-task-form");
     const hoursForm = document.getElementById("hours-form");
     let activeTaskId = null;
+    let feedbackTimeoutId = null;
+
+    function showFeedback(message) {
+      window.clearTimeout(feedbackTimeoutId);
+      feedback.textContent = message;
+      feedbackTimeoutId = window.setTimeout(() => {
+        feedback.textContent = "";
+        feedbackTimeoutId = null;
+      }, 4000);
+    }
 
     const themeToggle = document.getElementById("theme-toggle");
     const savedTheme = localStorage.getItem("timetask-theme");
@@ -393,7 +403,7 @@
       const currentStatus = card.closest(".kanban-column")?.dataset.status;
       if (currentStatus === status) return;
       if (currentStatus === "completed") {
-        feedback.textContent = "Tarefas concluídas estão bloqueadas.";
+        showFeedback("Tarefas concluídas estão bloqueadas.");
         return;
       }
       if (status === "completed" && !window.confirm("Concluir esta tarefa? Depois disso, ela ficará bloqueada para alterações e só poderá ser excluída.")) {
@@ -405,13 +415,13 @@
       const statusLabel = card.querySelector(".task-status-label");
       if (statusLabel) statusLabel.textContent = statusLabels[status];
       updateColumnCounts();
-      feedback.textContent = "Tarefa movida.";
+      showFeedback("Tarefa movida.");
 
       apiRequest("/api/tasks/" + encodeURIComponent(taskId), {
           method: "PATCH",
           body: JSON.stringify({ status })
         }).catch(async (error) => {
-        feedback.textContent = error.message;
+        showFeedback(error.message);
         await loadTasks();
       });
     });
@@ -487,7 +497,7 @@
       button.disabled = true;
       try {
         await apiRequest("/api/tasks/" + encodeURIComponent(taskId), { method: "DELETE" });
-        feedback.textContent = "Tarefa excluída.";
+        showFeedback("Tarefa excluída.");
         taskDialog.close();
         activeTaskId = null;
         await loadTasks();
@@ -505,11 +515,11 @@
           if (response.ok) {
             window.location.href = "./";
           } else {
-            feedback.textContent = "Não foi possível sair. Tente novamente.";
+            showFeedback("Não foi possível sair. Tente novamente.");
           }
         })
         .catch(() => {
-          feedback.textContent = "Não foi possível sair. Tente novamente.";
+          showFeedback("Não foi possível sair. Tente novamente.");
         });
     }
 
@@ -537,7 +547,7 @@
           method: "PATCH",
           body: JSON.stringify({ status })
         });
-        feedback.textContent = "Status da tarefa atualizado.";
+        showFeedback("Status da tarefa atualizado.");
         const updatedTask = await apiRequest("/api/tasks/" + encodeURIComponent(activeTaskId));
         isCompleted = updatedTask.task.status === "completed";
         renderTaskDetails(updatedTask.task);
@@ -605,7 +615,7 @@
           method: "POST",
           body: JSON.stringify(hourEntry)
         });
-        feedback.textContent = "Horas registradas.";
+        showFeedback("Horas registradas.");
         hoursForm.reset();
         setTodayAsDefault();
         const result = await apiRequest("/api/tasks/" + encodeURIComponent(activeTaskId));
