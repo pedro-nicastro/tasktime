@@ -277,9 +277,12 @@
 
       const topline = document.createElement("div");
       topline.className = "card-topline";
-      addText(topline, "span", "task-category", "TAREFA");
-      const totalBadge = addText(topline, "span", "task-time-badge", formatHours(task.total_hours));
+      const toplineDetails = document.createElement("div");
+      toplineDetails.className = "card-topline-details";
+      addText(toplineDetails, "span", "task-category", "TAREFA");
+      const totalBadge = addText(toplineDetails, "span", "task-time-badge", formatHours(task.total_hours));
       totalBadge.setAttribute("aria-label", "Tempo total " + formatHours(task.total_hours));
+      topline.appendChild(toplineDetails);
       if (task.status === "completed") {
         addText(topline, "span", "task-completed-badge", "✓ Concluído");
       }
