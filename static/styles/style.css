@@ -1315,6 +1315,13 @@ body.workpanel-page.dark-mode .selection-feedback {
   /* gap: 8px; */
 }
 
+.card-topline-details {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+
 .task-category,
 .priority,
 .completed-label {
