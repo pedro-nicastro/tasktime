@@ -842,28 +842,28 @@ body.workpanel-page.dark-mode .task-card {
 }
 
 body.workpanel-page.dark-mode .task-card.note-yellow {
-  border-color: #8b7950;
-  background: #51472d;
+  border-color: #9b8758;
+  background: #5b5031;
 }
 body.workpanel-page.dark-mode .task-card.note-lilac {
-  border-color: #806b9e;
-  background: #483b59;
+  border-color: #9079ad;
+  background: #524269;
 }
 body.workpanel-page.dark-mode .task-card.note-peach {
-  border-color: #9d725d;
-  background: #543c31;
+  border-color: #ad7c62;
+  background: #614432;
 }
 body.workpanel-page.dark-mode .task-card.note-green {
-  border-color: #648c70;
-  background: #304b39;
+  border-color: #739b7c;
+  background: #385941;
 }
 body.workpanel-page.dark-mode .task-card.note-blue {
-  border-color: #688aa0;
-  background: #30495a;
+  border-color: #7899af;
+  background: #39556a;
 }
 body.workpanel-page.dark-mode .task-card.note-pink {
-  border-color: #936d84;
-  background: #4d3948;
+  border-color: #a47a91;
+  background: #594052;
 }
 
 body.workpanel-page.dark-mode .task-card h3 {
@@ -879,18 +879,15 @@ body.workpanel-page.dark-mode .task-card .card-tags {
   color: #dce4e6;
 }
 
-body.workpanel-page.dark-mode .task-card .card-tags span:first-child {
-  border: 1px solid #9b83b4;
-  background: #493b59;
-  color: #eee0f8;
+body.workpanel-page.dark-mode .task-card .card-tags span {
+  border: 1px solid #829d98;
+  background: #455956;
+  color: #f0f6f4;
   font-weight: 700;
 }
 
-body.workpanel-page.dark-mode .task-card .card-tags span:last-child {
-  border: 1px solid #718fa2;
-  background: #304858;
-  color: #d5e8f2;
-  font-weight: 700;
+body.workpanel-page.dark-mode .task-category {
+  color: #f3e0ad;
 }
 
 body.workpanel-page.dark-mode .task-card:hover {
