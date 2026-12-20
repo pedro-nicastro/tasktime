@@ -31,8 +31,14 @@ def api_register():
   password = data.get('password')
   if not isinstance(name, str) or not name.strip() or not isinstance(email, str) or not email.strip() or not isinstance(password, str) or not password:
     return {'error': 'Preencha todos os campos.'}, 400
+  name = name.strip()
+  email = email.strip()
+  if len(name) > 100 or len(email) > 254:
+    return {'error': 'Nome ou e-mail excede o limite permitido.'}, 400
   if len(password) < 6:
     return {'error': 'A senha precisa ter pelo menos 6 caracteres.'}, 400
+  if len(password) > 128:
+    return {'error': 'A senha deve ter no máximo 128 caracteres.'}, 400
   try:
     user = auth.create_user(
       email=email,
@@ -60,13 +66,13 @@ def api_register():
 @app.route('/session', methods=['POST'])
 def make_session():
   data = request.get_json(silent=True) or {}
-  id_token = data.get('idToken')
-  if not id_token:
-    return {'error': 'token não validado'}
+  id_token = data.get('idToken') if isinstance(data, dict) else None
+  if not isinstance(id_token, str) or not id_token.strip():
+    return {'error': 'Token inválido.'}, 400
   try:
     cookie = auth.create_session_cookie(id_token, expires_in=timedelta(minutes=30))
   except Exception:
-    return {'error': 'sessão não autorizada'}
+    return {'error': 'Sessão não autorizada.'}, 401
   
   answer = make_response({'authorized': True})
   answer.set_cookie(
@@ -95,146 +101,169 @@ def current_session_user():
     return auth.verify_session_cookie(session_cookie, check_revoked=True)
   except Exception:
     return None 
-def project_hours(tasks):
+def task_hours_total(hour_entries):
   total_hours = 0
-  if isinstance(tasks, dict):
-    for task in tasks.values():
-      if isinstance(task, dict):
+  if isinstance(hour_entries, dict):
+    for entry in hour_entries.values():
+      if isinstance(entry, dict):
         try:
-          total_hours += float(task.get('hours', 0))
+          total_hours += float(entry.get('hours', 0))
         except (ValueError, TypeError):
           continue
   return round(total_hours, 2)
 
-@app.route('/api/projects', methods = ['GET', 'POST'])
-def api_projects():
+TASK_STATUSES = {'backlog', 'in_progress', 'review', 'completed'}
+LEGACY_TASK_STATUSES = {
+  'ideas': 'backlog',
+  'planned': 'in_progress',
+  'progress': 'review',
+  'done': 'completed'
+}
+
+def normalize_task_status(status):
+  if not isinstance(status, str):
+    return 'backlog'
+  if status in LEGACY_TASK_STATUSES:
+    return LEGACY_TASK_STATUSES[status]
+  return status if status in TASK_STATUSES else 'backlog'
+
+@app.route('/api/tasks', methods=['GET', 'POST'])
+def api_tasks():
   user = current_session_user()
   if not user: 
-    return {'error': 'Usuário não autenticado'}
-  projects_ref = db.reference(f'projects/{user['uid']}')
+    return {'error': 'Usuário não autenticado.'}, 401
+  tasks_ref = db.reference(f"projects/{user['uid']}")  # Legacy Firebase root retained for existing records.
   if request.method == 'GET':
     try:
-      stored_projects = projects_ref.get()
-      projects = []
-      if isinstance(stored_projects, dict):
-        for project_id, project in stored_projects.items():
-          if not isinstance(project, dict):
+      stored_tasks = tasks_ref.get()
+      task_list = []
+      if isinstance(stored_tasks, dict):
+        for task_id, task_record in stored_tasks.items():
+          if not isinstance(task_record, dict):
             continue
-          tasks = project.get('tasks')
-          projects.append({
-            'id': project_id,
-            'name': project.get('name', 'Projeto sem nome'),
-            'description': project.get('description', ''),
-            'status': project.get('status', 'ideas'),
-            'created_at': project.get('created_at', ''),
-            'task_count': len(tasks) if isinstance(tasks, dict) else 0,
-            'total_hours': project_hours(tasks) if isinstance(tasks, dict) else 0,
+          hour_entries = task_record.get('tasks') or {}  # Legacy child key stores hour records.
+          task_list.append({
+            'id': task_id,
+            'name': task_record.get('name', 'Tarefa sem nome'),
+            'description': task_record.get('description', ''),
+            'status': normalize_task_status(task_record.get('status')),
+            'created_at': task_record.get('created_at', ''),
+            'hours_count': len(hour_entries) if isinstance(hour_entries, dict) else 0,
+            'total_hours': task_hours_total(hour_entries),
           })
-      projects.sort(key=lambda item: item['created_at'], reverse=True)
-      return{'projects': projects}
+      task_list.sort(key=lambda item: item['created_at'], reverse=True)
+      return {'tasks': task_list}
     except Exception:
-      app.logger.exception('Não foi possível recuperar os projetos.')
-      return {'error': 'Não foi possível recuperar os projetos.'}
+      app.logger.exception('Não foi possível recuperar as tarefas.')
+      return {'error': 'Não foi possível recuperar as tarefas.'}, 500
     
-  data = request.get_json(silent=True) or {}
+  data = request.get_json(silent=True)
   if not isinstance(data, dict):
-    return {'error': 'Dados inválidos.'}
+    return {'error': 'Dados inválidos.'}, 400
   name = data.get('name')
-  description = data.get('description')
-  status = data.get('status', 'ideas')
+  description = data.get('description', '')
+  status = data.get('status', 'backlog')
   if not isinstance(name, str) or not name.strip() or len(name.strip()) > 100:
-      return {'error': 'Nome do projeto inválido.'}
-  if not isinstance(description, str)  or not name.strip() or len(name.strip()) > 500:
-      return {'error':  'Descrição do projeto inválida.'}
-  if status not in {'ideas', 'planned', 'progress', 'done'}:
-    return {'error': 'Escolha uma coluna válida para o projeto.'}
-  project = {
+      return {'error': 'O nome da tarefa é obrigatório e deve ter até 100 caracteres.'}, 400
+  if not isinstance(description, str) or len(description.strip()) > 500:
+      return {'error': 'A descrição da tarefa deve ter até 500 caracteres.'}, 400
+  if not isinstance(status, str) or status not in TASK_STATUSES:
+    return {'error': 'Escolha uma coluna válida para a tarefa.'}, 400
+  task_record = {
     'name': name.strip(),
     'description': description.strip(),
     'status': status,
     'created_at': datetime.now(timezone.utc).isoformat(timespec='seconds'),
-    'tasks': {}
+    'tasks': {}  # Keep existing Firebase schema so earlier records remain readable.
   }
-  project_ref = projects_ref.push()
-  project_ref.set({
-    'name': name.strip(),
-    'description': description.strip(),
-    'status': status,
-    'created_at': datetime.now(timezone.utc).isoformat(timespec='seconds'),
-    'tasks': {}
-  })
+  task_ref = tasks_ref.push()
   try:
-    project_ref.set(project)
-    return {'project': {'id': project_ref.key, **project, 'task_count': 0, 'total_hours': 0}}, 201
+    task_ref.set(task_record)
+    return {'task': {
+      'id': task_ref.key,
+      'name': task_record['name'],
+      'description': task_record['description'],
+      'status': task_record['status'],
+      'created_at': task_record['created_at'],
+      'hours_count': 0,
+      'total_hours': 0
+    }}, 201
   except Exception:
-    app.logger.exception('Não foi possível criar o projeto.')
-    return {'error': 'Não foi possível criar o projeto.'}
+    app.logger.exception('Não foi possível criar a tarefa.')
+    return {'error': 'Não foi possível criar a tarefa.'}, 500
 
-@app.route('/api/projects/<project_id>', methods=['GET', 'PATCH', 'DELETE'])
-def api_project(project_id):
+@app.route('/api/tasks/<task_id>', methods=['GET', 'PATCH', 'DELETE'])
+def api_task(task_id):
   user = current_session_user()
   if not user:
-    return {'error': 'Usuário não encontrado'}
+    return {'error': 'Sua sessão expirou. Entre novamente.'}, 401
   if request.method == 'PATCH':
     data = request.get_json(silent=True)
     status = data.get('status') if isinstance(data, dict) else None
-    if status not in {'ideas', 'planned', 'progress', 'done'}:
-      return {'error': 'Escolha uma coluna válida para o projeto.'}
-    project_ref = db.reference(f'projects/{user["uid"]}/{project_id}')
+    if not isinstance(status, str) or status not in TASK_STATUSES:
+      return {'error': 'Escolha uma coluna válida para a tarefa.'}, 400
+    task_ref = db.reference(f'projects/{user["uid"]}/{task_id}')
     try:
-      project = project_ref.get()
-      if not isinstance(project, dict):
-        return {'error': 'Projeto não encontrado'}
-      project_ref.update({'status': status})
-      project['status'] = status
-      return {'project': {'id': project_id, **project}}
+      task_record = task_ref.get()
+      if not isinstance(task_record, dict):
+        return {'error': 'Tarefa não encontrada.'}, 404
+      if normalize_task_status(task_record.get('status')) == 'completed':
+        return {'error': 'Tarefas concluídas estão bloqueadas e só podem ser excluídas.'}, 409
+      task_ref.update({'status': status})
+      task_record['status'] = status
+      return {'task': {
+        'id': task_id,
+        'name': task_record.get('name', 'Tarefa sem nome'),
+        'description': task_record.get('description', ''),
+        'status': normalize_task_status(task_record.get('status'))
+      }}
     except Exception:
-      app.logger.exception('Não foi possível atualizar o status do projeto.')
-      return {'error': 'Não foi possível atualizar o status do projeto.'}
+      app.logger.exception('Não foi possível atualizar o status da tarefa.')
+      return {'error': 'Não foi possível atualizar o status da tarefa.'}, 500
   if request.method == 'DELETE':
-    project_ref = db.reference(f'projects/{user["uid"]}/{project_id}')
+    task_ref = db.reference(f'projects/{user["uid"]}/{task_id}')
     try:
-      if not isinstance(project_ref.get(), dict):
-        return {'error': 'Projeto não encontrado'}
-      project_ref.delete()
-      return {'message': 'Projeto excluído com sucesso'}
+      if not isinstance(task_ref.get(), dict):
+        return {'error': 'Tarefa não encontrada.'}, 404
+      task_ref.delete()
+      return {'message': 'Tarefa excluída com sucesso.'}
     except Exception:
-      app.logger.exception('Não foi possível excluir o projeto.')
-      return {'error': 'Não foi possível excluir o projeto.'}
+      app.logger.exception('Não foi possível excluir a tarefa.')
+      return {'error': 'Não foi possível excluir a tarefa.'}, 500
   try:
-    project = db.reference(f'projects/{user["uid"]}/{project_id}').get()
+    task_record = db.reference(f'projects/{user["uid"]}/{task_id}').get()
   except Exception:
-    app.logger.exception('Não foi possível recuperar o projeto.')
-    return {'error': 'Não foi possível recuperar o projeto.'}
-  if not isinstance(project, dict):
-    return {'error': 'Projeto não encontrado'}
-  stored_tasks = project.get('tasks') or {}
-  tasks = []
-  if isinstance(stored_tasks, dict):
-    for task_id, task in stored_tasks.items():
-        if isinstance(task, dict):
-            tasks.append({'id': task_id, **task})
-  tasks.sort(key=lambda item: item.get('created_at', ''), reverse=True)
+    app.logger.exception('Não foi possível recuperar a tarefa.')
+    return {'error': 'Não foi possível recuperar a tarefa.'}, 500
+  if not isinstance(task_record, dict):
+    return {'error': 'Tarefa não encontrada.'}, 404
+  stored_hours = task_record.get('tasks') or {}
+  hour_entries = []
+  if isinstance(stored_hours, dict):
+    for entry_id, entry in stored_hours.items():
+        if isinstance(entry, dict):
+            hour_entries.append({'id': entry_id, **entry})
+  hour_entries.sort(key=lambda item: item.get('created_at', ''), reverse=True)
   return{
-    'project': {
-      'id': project_id,
-      'name': project.get('name', 'Projeto sem nome'),
-      'description': project.get('description', ''),
-      'status': project.get('status', 'ideas'),
-      'tasks': tasks,
-      'task_count': len(tasks),
-      'total_hours': project_hours(stored_tasks)
+    'task': {
+      'id': task_id,
+      'name': task_record.get('name', 'Tarefa sem nome'),
+      'description': task_record.get('description', ''),
+      'status': normalize_task_status(task_record.get('status')),
+      'hours': hour_entries,
+      'hours_count': len(hour_entries),
+      'total_hours': task_hours_total(stored_hours)
       }
     }
  
-@app.route('/api/projects/<project_id>/tasks', methods=['POST'])
-def api_project_tasks(project_id):
+@app.route('/api/tasks/<task_id>/hours', methods=['POST'])
+def api_task_hours(task_id):
   user = current_session_user()
   if not user:
     return {'error': 'Sua sessão expirou. Entre novamente.'}, 401
   data = request.get_json(silent=True)
   if not isinstance(data, dict):
-    return {'error': 'Dados da tarefa inválidos.'}, 400
+    return {'error': 'Dados das horas inválidos.'}, 400
 
   description = data.get('description')
   task_date = data.get('date')
@@ -251,26 +280,30 @@ def api_project_tasks(project_id):
   if not math.isfinite(hours) or hours <= 0 or hours > 24:
     return {'error': 'As horas devem ser maiores que zero e no máximo 24.'}, 400
 
-  project_ref = db.reference(f'projects/{user["uid"]}/{project_id}')
+  task_ref = db.reference(f'projects/{user["uid"]}/{task_id}')
   try:
-    if not isinstance(project_ref.get(), dict):
-      return {'error': 'Projeto não encontrado.'}, 404
-    task_ref = project_ref.child('tasks').push()
-    task = {
+    task_record = task_ref.get()
+    if not isinstance(task_record, dict):
+      return {'error': 'Tarefa não encontrada.'}, 404
+    if normalize_task_status(task_record.get('status')) == 'completed':
+      return {'error': 'Tarefas concluídas estão bloqueadas para alterações.'}, 409
+    hours_ref = task_ref.child('tasks')  # Legacy child key stores hour records.
+    hour_ref = hours_ref.push()
+    hour_entry = {
       'description': description.strip(),
       'date': task_date,
       'hours': round(hours, 2),
       'created_at': datetime.now(timezone.utc).isoformat(timespec='seconds')
     }
-    task_ref.set(task)
-    saved_tasks = project_ref.child('tasks').get() or {}
+    hour_ref.set(hour_entry)
+    saved_hours = hours_ref.get() or {}
     return {
-      'task': {'id': task_ref.key, **task},
-      'total_hours': project_hours(saved_tasks)
+      'hour': {'id': hour_ref.key, **hour_entry},
+      'total_hours': task_hours_total(saved_hours)
     }, 201
   except Exception:
-    app.logger.exception('Erro ao salvar tarefa do projeto')
-    return {'error': 'Não foi possível salvar a tarefa.'}, 500
+    app.logger.exception('Erro ao salvar horas registradas na tarefa.')
+    return {'error': 'Não foi possível salvar as horas registradas.'}, 500
  
 @app.route('/logout', methods=['POST'])
 def logout():
