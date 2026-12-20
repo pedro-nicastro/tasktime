@@ -837,38 +837,68 @@ body.workpanel-page.dark-mode .indicator-completed {
 }
 
 body.workpanel-page.dark-mode .task-card {
-  border-color: rgb(235 242 238 / 19%);
-  box-shadow: 0 4px 12px rgb(0 0 0 / 20%);
+  border-color: rgb(235 242 238 / 16%);
+  box-shadow: 0 5px 14px rgb(0 0 0 / 28%);
 }
 
 body.workpanel-page.dark-mode .task-card.note-yellow {
-  background: #5b512b;
+  border-color: #826c2a;
+  background: #302a1a;
 }
 body.workpanel-page.dark-mode .task-card.note-lilac {
-  background: #51436d;
+  border-color: #725696;
+  background: #2b2239;
 }
 body.workpanel-page.dark-mode .task-card.note-peach {
-  background: #66412f;
+  border-color: #965a40;
+  background: #34231d;
 }
 body.workpanel-page.dark-mode .task-card.note-green {
-  background: #345940;
+  border-color: #3f7955;
+  background: #1c3027;
 }
 body.workpanel-page.dark-mode .task-card.note-blue {
-  background: #31546c;
+  border-color: #3b6e96;
+  background: #1a2939;
 }
 body.workpanel-page.dark-mode .task-card.note-pink {
-  background: #653c54;
+  border-color: #82476e;
+  background: #32202f;
 }
 
 body.workpanel-page.dark-mode .task-card h3 {
-  color: #f4f6f2;
+  color: #f3f6fb;
+}
+
+body.workpanel-page.dark-mode .task-card p,
+body.workpanel-page.dark-mode .task-card .task-status-label {
+  color: #ccd6e2;
+}
+
+body.workpanel-page.dark-mode .task-card .card-tags {
+  color: #d6deea;
+}
+
+body.workpanel-page.dark-mode .task-card .card-tags span:first-child {
+  border: 1px solid #9669c9;
+  background: #352447;
+  color: #e4c2ff;
+  font-weight: 700;
+}
+
+body.workpanel-page.dark-mode .task-card .card-tags span:last-child {
+  border: 1px solid #3e86ad;
+  background: #1c3341;
+  color: #9ae0ff;
+  font-weight: 700;
 }
 
 body.workpanel-page.dark-mode .task-card:hover {
-  border-color: rgb(235 242 238 / 34%);
+  border-color: rgb(196 226 255 / 58%);
   box-shadow:
-    0 0 0 1px rgb(235 242 238 / 13%),
-    0 10px 22px rgb(0 0 0 / 30%);
+    0 0 0 1px rgb(152 218 255 / 20%),
+    0 0 18px rgb(91 176 255 / 14%),
+    0 12px 24px rgb(0 0 0 / 34%);
 }
 
 body.workpanel-page.dark-mode .task-completed-badge {
@@ -880,9 +910,17 @@ body.workpanel-page.dark-mode .task-completed-badge {
 body.workpanel-page.dark-mode .task-time-badge,
 body.workpanel-page.dark-mode .column-count,
 body.workpanel-page.dark-mode .hours-history-heading > span {
-  border: 1px solid rgb(235 242 238 / 18%);
-  background: rgb(12 21 23 / 38%);
+  border: 1px solid rgb(235 242 238 / 20%);
+  background: #202f34;
   color: #f0f5f1;
+}
+
+body.workpanel-page.dark-mode .task-time-badge {
+  border-color: #00bd91;
+  background: #073b34;
+  box-shadow: 0 0 12px rgb(0 232 176 / 18%);
+  color: #72ffda;
+  font-weight: 800;
 }
 
 body.workpanel-page.dark-mode .task-select,
