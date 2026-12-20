@@ -294,10 +294,6 @@
       addText(tags, "span", "", "Tempo registrado");
       card.appendChild(tags);
 
-      const footer = document.createElement("footer");
-      footer.className = "card-footer";
-      addText(footer, "span", "task-status-label", statusLabels[task.status] || "Tarefa");
-      card.appendChild(footer);
       card.addEventListener("click", () => openTask(task.id));
       card.addEventListener("keydown", (event) => {
         if (event.key !== "Enter" && event.key !== " ") return;
