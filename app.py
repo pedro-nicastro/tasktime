@@ -31,8 +31,14 @@ def api_register():
   password = data.get('password')
   if not isinstance(name, str) or not name.strip() or not isinstance(email, str) or not email.strip() or not isinstance(password, str) or not password:
     return {'error': 'Preencha todos os campos.'}, 400
+  name = name.strip()
+  email = email.strip()
+  if len(name) > 100 or len(email) > 254:
+    return {'error': 'Nome ou e-mail excede o limite permitido.'}, 400
   if len(password) < 6:
     return {'error': 'A senha precisa ter pelo menos 6 caracteres.'}, 400
+  if len(password) > 128:
+    return {'error': 'A senha deve ter no máximo 128 caracteres.'}, 400
   try:
     user = auth.create_user(
       email=email,
@@ -60,13 +66,13 @@ def api_register():
 @app.route('/session', methods=['POST'])
 def make_session():
   data = request.get_json(silent=True) or {}
-  id_token = data.get('idToken')
-  if not id_token:
-    return {'error': 'token não validado'}
+  id_token = data.get('idToken') if isinstance(data, dict) else None
+  if not isinstance(id_token, str) or not id_token.strip():
+    return {'error': 'Token inválido.'}, 400
   try:
     cookie = auth.create_session_cookie(id_token, expires_in=timedelta(minutes=30))
   except Exception:
-    return {'error': 'sessão não autorizada'}
+    return {'error': 'Sessão não autorizada.'}, 401
   
   answer = make_response({'authorized': True})
   answer.set_cookie(
@@ -110,8 +116,8 @@ def project_hours(tasks):
 def api_projects():
   user = current_session_user()
   if not user: 
-    return {'error': 'Usuário não autenticado'}
-  projects_ref = db.reference(f'projects/{user['uid']}')
+    return {'error': 'Usuário não autenticado.'}, 401
+  projects_ref = db.reference(f"projects/{user['uid']}")
   if request.method == 'GET':
     try:
       stored_projects = projects_ref.get()
@@ -134,20 +140,20 @@ def api_projects():
       return{'projects': projects}
     except Exception:
       app.logger.exception('Não foi possível recuperar os projetos.')
-      return {'error': 'Não foi possível recuperar os projetos.'}
+      return {'error': 'Não foi possível recuperar os projetos.'}, 500
     
-  data = request.get_json(silent=True) or {}
+  data = request.get_json(silent=True)
   if not isinstance(data, dict):
-    return {'error': 'Dados inválidos.'}
+    return {'error': 'Dados inválidos.'}, 400
   name = data.get('name')
-  description = data.get('description')
+  description = data.get('description', '')
   status = data.get('status', 'ideas')
   if not isinstance(name, str) or not name.strip() or len(name.strip()) > 100:
-      return {'error': 'Nome do projeto inválido.'}
-  if not isinstance(description, str)  or not name.strip() or len(name.strip()) > 500:
-      return {'error':  'Descrição do projeto inválida.'}
-  if status not in {'ideas', 'planned', 'progress', 'done'}:
-    return {'error': 'Escolha uma coluna válida para o projeto.'}
+      return {'error': 'O nome do projeto é obrigatório e deve ter até 100 caracteres.'}, 400
+  if not isinstance(description, str) or len(description.strip()) > 500:
+      return {'error': 'A descrição do projeto deve ter até 500 caracteres.'}, 400
+  if not isinstance(status, str) or status not in {'ideas', 'planned', 'progress', 'done'}:
+    return {'error': 'Escolha uma coluna válida para o projeto.'}, 400
   project = {
     'name': name.strip(),
     'description': description.strip(),
@@ -156,58 +162,53 @@ def api_projects():
     'tasks': {}
   }
   project_ref = projects_ref.push()
-  project_ref.set({
-    'name': name.strip(),
-    'description': description.strip(),
-    'status': status,
-    'created_at': datetime.now(timezone.utc).isoformat(timespec='seconds'),
-    'tasks': {}
-  })
   try:
     project_ref.set(project)
     return {'project': {'id': project_ref.key, **project, 'task_count': 0, 'total_hours': 0}}, 201
   except Exception:
     app.logger.exception('Não foi possível criar o projeto.')
-    return {'error': 'Não foi possível criar o projeto.'}
+    return {'error': 'Não foi possível criar o projeto.'}, 500
 
 @app.route('/api/projects/<project_id>', methods=['GET', 'PATCH', 'DELETE'])
 def api_project(project_id):
   user = current_session_user()
   if not user:
-    return {'error': 'Usuário não encontrado'}
+    return {'error': 'Sua sessão expirou. Entre novamente.'}, 401
   if request.method == 'PATCH':
     data = request.get_json(silent=True)
     status = data.get('status') if isinstance(data, dict) else None
-    if status not in {'ideas', 'planned', 'progress', 'done'}:
-      return {'error': 'Escolha uma coluna válida para o projeto.'}
+    if not isinstance(status, str) or status not in {'ideas', 'planned', 'progress', 'done'}:
+      return {'error': 'Escolha uma coluna válida para o projeto.'}, 400
     project_ref = db.reference(f'projects/{user["uid"]}/{project_id}')
     try:
       project = project_ref.get()
       if not isinstance(project, dict):
-        return {'error': 'Projeto não encontrado'}
+        return {'error': 'Projeto não encontrado.'}, 404
+      if project.get('status') == 'done':
+        return {'error': 'Projetos concluídos estão bloqueados e só podem ser excluídos.'}, 409
       project_ref.update({'status': status})
       project['status'] = status
       return {'project': {'id': project_id, **project}}
     except Exception:
       app.logger.exception('Não foi possível atualizar o status do projeto.')
-      return {'error': 'Não foi possível atualizar o status do projeto.'}
+      return {'error': 'Não foi possível atualizar o status do projeto.'}, 500
   if request.method == 'DELETE':
     project_ref = db.reference(f'projects/{user["uid"]}/{project_id}')
     try:
       if not isinstance(project_ref.get(), dict):
-        return {'error': 'Projeto não encontrado'}
+        return {'error': 'Projeto não encontrado.'}, 404
       project_ref.delete()
       return {'message': 'Projeto excluído com sucesso'}
     except Exception:
       app.logger.exception('Não foi possível excluir o projeto.')
-      return {'error': 'Não foi possível excluir o projeto.'}
+      return {'error': 'Não foi possível excluir o projeto.'}, 500
   try:
     project = db.reference(f'projects/{user["uid"]}/{project_id}').get()
   except Exception:
     app.logger.exception('Não foi possível recuperar o projeto.')
-    return {'error': 'Não foi possível recuperar o projeto.'}
+    return {'error': 'Não foi possível recuperar o projeto.'}, 500
   if not isinstance(project, dict):
-    return {'error': 'Projeto não encontrado'}
+    return {'error': 'Projeto não encontrado.'}, 404
   stored_tasks = project.get('tasks') or {}
   tasks = []
   if isinstance(stored_tasks, dict):
@@ -253,8 +254,11 @@ def api_project_tasks(project_id):
 
   project_ref = db.reference(f'projects/{user["uid"]}/{project_id}')
   try:
-    if not isinstance(project_ref.get(), dict):
+    project = project_ref.get()
+    if not isinstance(project, dict):
       return {'error': 'Projeto não encontrado.'}, 404
+    if project.get('status') == 'done':
+      return {'error': 'Projetos concluídos estão bloqueados para alterações.'}, 409
     task_ref = project_ref.child('tasks').push()
     task = {
       'description': description.strip(),
