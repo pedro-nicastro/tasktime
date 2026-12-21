@@ -132,7 +132,7 @@ def api_tasks():
   user = current_session_user()
   if not user: 
     return {'error': 'Usuário não autenticado.'}, 401
-  tasks_ref = db.reference(f"projects/{user['uid']}")  # Legacy Firebase root retained for existing records.
+  tasks_ref = db.reference(f"projects/{user['uid']}") 
   if request.method == 'GET':
     try:
       stored_tasks = tasks_ref.get()
@@ -141,7 +141,7 @@ def api_tasks():
         for task_id, task_record in stored_tasks.items():
           if not isinstance(task_record, dict):
             continue
-          hour_entries = task_record.get('tasks') or {}  # Legacy child key stores hour records.
+          hour_entries = task_record.get('tasks') or {}  
           task_list.append({
             'id': task_id,
             'name': task_record.get('name', 'Tarefa sem nome'),
