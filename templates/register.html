@@ -58,6 +58,12 @@
             <input id="password" name="password" type="password" autocomplete="new-password" placeholder="Crie uma senha" required>
           </div>
 
+          <div class="field">
+            <label for="confirm-password">Confirmar senha</label>
+            <input id="confirm-password" name="confirm-password" type="password" autocomplete="new-password" placeholder="Digite a senha novamente" aria-describedby="confirm-password-error" required>
+            <small id="confirm-password-error" role="alert" aria-live="polite" hidden></small>
+          </div>
+
           <button type="submit">Criar conta <span aria-hidden="true">→</span></button>
         </form>
         <button class="google-auth-button" id="google-register" type="button">
@@ -84,7 +90,7 @@
 </body>
 
 <script type="module">
-  const API_URL = "https://tasktime-2i69.onrender.com";
+  const API_URL = {{ config.API_URL|tojson }};
 
   import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
   import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
@@ -101,10 +107,29 @@
   };
   const auth = getAuth(initializeApp(firebaseConfig));
 
+  const passwordInput = document.getElementById("password");
+  const confirmPasswordInput = document.getElementById("confirm-password");
+  const confirmPasswordError = document.getElementById("confirm-password-error");
+  function validatePasswordConfirmation() {
+    const mismatch = confirmPasswordInput.value.length > 0 && passwordInput.value !== confirmPasswordInput.value;
+    confirmPasswordInput.setCustomValidity(mismatch ? "As senhas não coincidem." : "");
+    confirmPasswordInput.setAttribute("aria-invalid", String(mismatch));
+    confirmPasswordError.textContent = mismatch ? "As senhas não coincidem." : "";
+    confirmPasswordError.hidden = !mismatch;
+    return !mismatch;
+  }
+
+  passwordInput.addEventListener("input", validatePasswordConfirmation);
+  confirmPasswordInput.addEventListener("input", validatePasswordConfirmation);
+
   document.getElementById("form-register").addEventListener("submit", async (e) => {
     e.preventDefault();
     const error = document.getElementById("erro");
     error.textContent = "";
+    if (!validatePasswordConfirmation()) {
+      error.textContent = "As senhas não coincidem.";
+      return;
+    }
     try {
       const r = await fetch(API_URL + "/api/register", {
         method: "POST",
