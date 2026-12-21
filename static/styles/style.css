@@ -2095,7 +2095,7 @@ body.workpanel-page.dark-mode .selection-feedback {
   border-radius: 7px;
   background-color: transparent;
   color: #3c4043;
-  font: 500 14px Arial, sans-serif;
+  font: 500 14px;
   box-shadow: none;
 }
 
