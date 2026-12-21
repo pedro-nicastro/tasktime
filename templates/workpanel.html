@@ -7,9 +7,7 @@
   <meta name="theme-color" content="#f4f6f5">
   <title>Tarefas | Timetask</title>
   <link rel="stylesheet" href="./static/styles/style.css">
-  <style>
-   
-  </style>
+
 </head>
 
 <body class="workpanel-page">
@@ -60,7 +58,7 @@
     <section class="dashboard-heading" aria-labelledby="page-title">
       <div>
         <span class="section-kicker">SEU ESPAÇO DE TRABALHO</span>
-        <h1 id="page-title">Tarefas da equipe</h1>
+        <h1 id="page-title">Suas Tarefas</h1>
         <p>Crie tarefas e registre as horas trabalhadas em cada uma.</p>
       </div>
       <button class="create-task-button" id="open-create-task" type="button">
@@ -125,7 +123,7 @@
       </label>
       <label class="dialog-field">
         <span>Descrição breve</span>
-        <textarea name="description" rows="3" maxlength="500" placeholder="Qual é o objetivo desta tarefa?"></textarea>
+        <textarea name="description" rows="3" maxlength="100" placeholder="Qual é o objetivo desta tarefa?"></textarea>
       </label>
       <label class="dialog-field">
         <span>Coluna inicial</span>
@@ -203,6 +201,7 @@
                 <th scope="col">Data</th>
                 <th scope="col">O que foi feito</th>
                 <th scope="col">Horas</th>
+                <th scope="col"><span class="visually-hidden">Ações</span></th>
               </tr>
             </thead>
             <tbody id="hours-list"></tbody>
@@ -250,16 +249,19 @@
     const themeToggle = document.getElementById("theme-toggle");
     const savedTheme = localStorage.getItem("timetask-theme");
     if (savedTheme !== "light") document.body.classList.add("dark-mode");
-    themeToggle.setAttribute("aria-pressed", String(document.body.classList.contains("dark-mode")));
-    themeToggle.querySelector(".theme-toggle-icon").textContent = document.body.classList.contains("dark-mode") ? "☀" : "☾";
-    themeToggle.querySelector(".theme-toggle-label").textContent = document.body.classList.contains("dark-mode") ? "Modo claro" : "Modo escuro";
+    function syncThemeToggle() {
+      const darkModeEnabled = document.body.classList.contains("dark-mode");
+      themeToggle.setAttribute("aria-pressed", String(darkModeEnabled));
+      themeToggle.querySelector(".theme-toggle-icon").textContent = darkModeEnabled ? "☾" : "☀";
+      themeToggle.querySelector(".theme-toggle-label").textContent = darkModeEnabled ? "Modo escuro" : "Modo claro";
+      themeToggle.setAttribute("aria-label", darkModeEnabled ? "Modo escuro ativado" : "Modo claro ativado");
+    }
+    syncThemeToggle();
 
     themeToggle.addEventListener("click", () => {
       const darkModeEnabled = document.body.classList.toggle("dark-mode");
       localStorage.setItem("timetask-theme", darkModeEnabled ? "dark" : "light");
-      themeToggle.setAttribute("aria-pressed", String(darkModeEnabled));
-      themeToggle.querySelector(".theme-toggle-icon").textContent = darkModeEnabled ? "☀" : "☾";
-      themeToggle.querySelector(".theme-toggle-label").textContent = darkModeEnabled ? "Modo claro" : "Modo escuro";
+      syncThemeToggle();
     });
 
     async function apiRequest(url, options = {}) {
@@ -294,6 +296,13 @@
       return element;
     }
 
+    function formatTaskDate(value) {
+      if (!value) return "";
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return "";
+      return new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo" }).format(date);
+    }
+
     function createTaskCard(task, index) {
       const card = document.createElement("article");
       card.className = "task-card " + noteColors[index % noteColors.length];
@@ -312,12 +321,12 @@
       const toplineDetails = document.createElement("div");
       toplineDetails.className = "card-topline-details";
       addText(toplineDetails, "span", "task-category", "TAREFA");
-      const totalBadge = addText(toplineDetails, "span", "task-time-badge", formatHours(task.total_hours));
+      const totalBadge = document.createElement("span");
+      totalBadge.className = "task-time-badge";
+      totalBadge.textContent = formatHours(task.total_hours);
       totalBadge.setAttribute("aria-label", "Tempo total " + formatHours(task.total_hours));
       topline.appendChild(toplineDetails);
-      if (task.status === "completed") {
-        addText(topline, "span", "task-completed-badge", "✓ Concluído");
-      }
+      topline.appendChild(totalBadge);
       card.appendChild(topline);
 
       addText(card, "h3", "", task.name);
@@ -326,7 +335,12 @@
       const tags = document.createElement("div");
       tags.className = "card-tags";
       addText(tags, "span", "", (task.hours_count || 0) + ((task.hours_count || 0) === 1 ? " registro" : " registros"));
-      addText(tags, "span", "", "Tempo registrado");
+      const createdDate = formatTaskDate(task.created_at);
+      const completedDate = formatTaskDate(task.completed_at);
+      addText(tags, "span", "created-at-tag", "Criada em " + (createdDate || "data indisponível"));
+      if (task.status === "completed" && completedDate) {
+        addText(tags, "span", "", "Concluída em " + completedDate);
+      }
       card.appendChild(tags);
 
       card.addEventListener("click", () => openTask(task.id));
@@ -440,9 +454,9 @@
       showFeedback("Tarefa movida.");
 
       apiRequest("/api/tasks/" + encodeURIComponent(taskId), {
-          method: "PATCH",
-          body: JSON.stringify({ status })
-        }).catch(async (error) => {
+        method: "PATCH",
+        body: JSON.stringify({ status })
+      }).catch(async (error) => {
         showFeedback(error.message);
         await loadTasks();
       });
@@ -480,6 +494,27 @@
         addText(item, "td", "hours-date", formatDate(hourEntry.date));
         addText(item, "td", "task-description", hourEntry.description);
         addText(item, "td", "hours-value", formatHours(hourEntry.hours));
+        const actionsCell = document.createElement("td");
+        actionsCell.className = "hours-actions";
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "hour-delete-button";
+        deleteButton.type = "button";
+        deleteButton.disabled = isCompleted;
+        deleteButton.setAttribute(
+          "aria-label",
+          "Excluir registro de " + formatHours(hourEntry.hours) + " em " + formatDate(hourEntry.date)
+        );
+        deleteButton.title = isCompleted ? "Tarefas concluídas estão bloqueadas" : "Excluir registro de horas";
+        const trashIcon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        trashIcon.setAttribute("viewBox", "0 0 24 24");
+        trashIcon.setAttribute("aria-hidden", "true");
+        const trashPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        trashPath.setAttribute("d", "M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 11v5m4-5v5");
+        trashIcon.appendChild(trashPath);
+        deleteButton.appendChild(trashIcon);
+        deleteButton.addEventListener("click", () => deleteHourEntry(hourEntry.id, hourEntry.date));
+        actionsCell.appendChild(deleteButton);
+        item.appendChild(actionsCell);
         hoursList.appendChild(item);
       });
       document.getElementById("empty-hours").hidden = hours.length > 0;
@@ -523,6 +558,26 @@
         error.hidden = false;
       } finally {
         button.disabled = false;
+      }
+    }
+
+    async function deleteHourEntry(hourId, date) {
+      if (!activeTaskId || !hourId) return;
+      if (!window.confirm("Excluir o registro de horas de " + formatDate(date) + "?")) return;
+
+      const error = document.getElementById("hours-error");
+      error.hidden = true;
+      try {
+        await apiRequest(
+          "/api/tasks/" + encodeURIComponent(activeTaskId) + "/hours/" + encodeURIComponent(hourId),
+          { method: "DELETE" }
+        );
+        const result = await apiRequest("/api/tasks/" + encodeURIComponent(activeTaskId));
+        renderTaskDetails(result.task);
+        await loadTasks();
+      } catch (requestError) {
+        error.textContent = requestError.message;
+        error.hidden = false;
       }
     }
 
@@ -605,7 +660,7 @@
         });
         createTaskDialog.close();
         await loadTasks();
-        if (result.task && result.task.id) await openTask(result.task.id);
+        document.getElementById("open-create-task").focus();
       } catch (requestError) {
         error.textContent = requestError.message;
         error.hidden = false;
