@@ -2217,3 +2217,30 @@ body.workpanel-page.dark-mode .task-card .card-tags .created-at-tag {
   color: #3c4043;
   box-shadow: none;
 }
+
+.google-auth-button {
+  gap: 8px;
+  margin-top: 14px;
+  height: 42px;
+  border: 1px solid #dadce0;
+  border-radius: 7px;
+  background-color: transparent;
+  color: #3c4043;
+  font: 500 14px;
+  box-shadow: none;
+}
+
+.google-auth-button svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+}
+
+.google-auth-button:hover {
+  transform: none;
+  border-color: #aeb4b8;
+  background-color: transparent;
+  color: #3c4043;
+  box-shadow: none;
+}

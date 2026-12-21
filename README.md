@@ -1,36 +1,64 @@
 # Timetask
 
-**Acompanhe projetos em um quadro Kanban e registre as horas trabalhadas em cada tarefa.**
+Aplicação web para organizar tarefas em um quadro Kanban e registrar o tempo dedicado a cada uma. Cada conta acessa as próprias tarefas e horas registradas.
 
-Timetask é uma aplicação web para organizar projetos e acompanhar o tempo dedicado a eles. Cada projeto reúne suas tarefas, o total de horas registradas e seu status no quadro.
+**Demonstração:** [tasktime-2i69.onrender.com](https://tasktime-2i69.onrender.com/)
+
+## Acesso de demonstração
+
+As credenciais da conta de demonstração serão incluídas aqui quando forem fornecidas.
 
 ## Funcionalidades
 
-- Criar projetos com nome e descrição.
-- Acompanhar o andamento nas colunas **Ideias**, **Planejados**, **Em andamento** e **Concluídos**.
-- Mover projetos entre as colunas do Kanban.
-- Registrar tarefas com data, descrição e horas trabalhadas.
-- Consultar a quantidade de tarefas e o total de horas de cada projeto.
-- Associar os dados ao usuário autenticado.
+- Cadastro e autenticação com e-mail e senha pelo Firebase Authentication.
+- Entrada com Google.
+- Criação de tarefas com nome, descrição e status inicial.
+- Quadro Kanban com as colunas **Backlog**, **Em andamento**, **Em revisão** e **Concluído**.
+- Mudança de status arrastando os cards ou pelo seletor de status nos detalhes.
+- Registro de horas com data, duração e descrição.
+- Consulta do total de horas, quantidade de registros e histórico por tarefa.
+- Exclusão de tarefas com confirmação.
+- Tema claro e escuro, menu de conta e layout responsivo.
+- Bloqueio de alterações em tarefas concluídas.
 
 ## Tecnologias
 
-- **Backend:** Python e Flask.
-- **Persistência:** Firebase Admin SDK e Firebase Realtime Database.
+- **Servidor:** Python, Flask e Flask-CORS.
+- **Autenticação:** Firebase Authentication, com SDK Web no navegador e Firebase Admin no servidor.
+- **Banco de dados:** Firebase Realtime Database.
 - **Interface:** HTML, CSS e JavaScript.
+- **Servidor WSGI:** Gunicorn.
 
-## Requisitos
+## Rotas da API
 
-- Python instalado.
-- Um projeto Firebase com Realtime Database configurado.
-- Uma chave de conta de serviço do Firebase Admin para execução local.
+| Método | Rota | Descrição |
+| --- | --- | --- |
+| `POST` | `/api/register` | Cria uma conta e salva o perfil no banco. |
+| `POST` | `/session` | Troca um token do Firebase por um cookie de sessão. |
+| `GET` | `/api/tasks` | Lista as tarefas da conta autenticada. |
+| `POST` | `/api/tasks` | Cria uma tarefa. |
+| `GET` | `/api/tasks/<task_id>` | Consulta uma tarefa e seu histórico de horas. |
+| `PATCH` | `/api/tasks/<task_id>` | Atualiza o status da tarefa. |
+| `DELETE` | `/api/tasks/<task_id>` | Exclui a tarefa e seus registros. |
+| `POST` | `/api/tasks/<task_id>/hours` | Adiciona um registro de horas. |
+| `POST` | `/logout` | Encerra a sessão no navegador. |
+
+As rotas de tarefas exigem uma sessão autenticada. Os status aceitos pela API são `backlog`, `in_progress`, `review` e `completed`.
 
 ## Executar localmente
 
-1. Clone este repositório e abra a pasta do projeto no terminal.
+### Requisitos
+
+- Python 3.
+- Um projeto Firebase com **Authentication** e **Realtime Database** configurados.
+- Uma credencial de serviço do Firebase Admin para o servidor.
+
+### Instalação
+
+1. Clone o repositório e entre na pasta do projeto.
 2. Crie e ative um ambiente virtual:
 
-   **Windows (PowerShell):**
+   **Windows PowerShell:**
 
    ```powershell
    python -m venv .venv
@@ -47,31 +75,43 @@ Timetask é uma aplicação web para organizar projetos e acompanhar o tempo ded
 3. Instale as dependências:
 
    ```bash
-   pip install Flask firebase-admin
+   pip install -r requirements.txt
    ```
 
-4. Configure o acesso ao Firebase conforme a configuração usada em `app.py` e coloque a chave de serviço em `serviceAccountKey.json`, no local esperado pelo aplicativo.
-5. Inicie o servidor:
+4. Coloque a credencial de serviço em `serviceAccountKey.json`, na raiz do projeto. O arquivo é lido por `app.py` para inicializar o Firebase Admin.
+5. Inicie o Flask:
 
    ```bash
    python app.py
    ```
 
-   O endereço local será exibido no terminal pelo Flask.
+   O servidor local fica disponível, por padrão, em `http://127.0.0.1:5000`.
 
-## Segurança das credenciais
+### Configuração do Firebase no navegador
 
-`serviceAccountKey.json` contém credenciais privadas e não deve ser publicado no GitHub. Mantenha-o fora dos commits e confira os arquivos preparados para envio antes de publicar. Se uma chave for exposta, revogue-a no Firebase e gere uma nova.
+O formulário de entrada em `templates/index.html` contém a configuração pública do aplicativo Firebase Web. Para usar outro projeto, substitua `firebaseConfig` pelos dados do aplicativo Web desse projeto e confira se os provedores desejados estão ativos no Firebase Authentication.
+
+O backend também precisa apontar para o Realtime Database correto. A URL está configurada na inicialização do Firebase em `app.py`.
+
+> **Observação sobre execução local:** os templates atualmente enviam as chamadas da API para o endereço do serviço no Render. Para apontar o frontend para o Flask local, altere a constante `API_URL` nos templates para `http://127.0.0.1:5000` enquanto desenvolve localmente.
 
 ## Estrutura do projeto
 
 ```text
 .
-├── app.py                 # Rotas, autenticação e integração com o Firebase
-├── templates/             # Páginas HTML do Flask
-└── static/                # Estilos e arquivos estáticos do frontend
+├── app.py                   # Rotas Flask, sessão e acesso ao Firebase
+├── requirements.txt         # Dependências Python
+├── templates/
+│   ├── index.html           # Entrada e autenticação
+│   ├── register.html        # Cadastro de conta
+│   └── workpanel.html       # Quadro, detalhes e registro de horas
+└── static/
+    └── styles/
+        └── style.css        # Estilos das páginas e temas
 ```
 
-## Status do Kanban
+## Credenciais e segurança
 
-Os status internos são `ideas`, `planned`, `progress` e `done`, exibidos na interface como **Ideias**, **Planejados**, **Em andamento** e **Concluídos**.
+`serviceAccountKey.json` contém uma credencial privada do Firebase Admin. Não a adicione ao Git nem a publique no GitHub. O `.gitignore` do projeto já ignora esse arquivo.
+
+As credenciais de demonstração desta página são destinadas somente à avaliação do aplicativo. Não reutilize uma senha pessoal ou uma conta que contenha dados privados.
