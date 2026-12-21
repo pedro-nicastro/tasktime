@@ -85,7 +85,8 @@
 </body>
 
 <script type="module">
-  const API_URL = {{ config.API_URL|tojson }};
+  /* const API_URL = {{ config.API_URL|tojson }}; */
+  const API_URL = 'https://tasktime-2i69.onrender.com';
   document.getElementById("register-link").href = API_URL + "/register";
 
   import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
