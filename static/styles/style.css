@@ -1090,13 +1090,15 @@ body.workpanel-page.dark-mode .hours-value {
 }
 
 body.workpanel-page.dark-mode .hour-delete-button {
-  color: #efb8a8;
+  border-color: #147d70;
+  background: #147d70;
+  color: #fff;
 }
 
 body.workpanel-page.dark-mode .hour-delete-button:hover:not(:disabled) {
-  border-color: #754a41;
-  background: rgb(161 78 59 / 22%);
-  color: #ffd0c2;
+  border-color: #10695e;
+  background: #10695e;
+  color: #fff;
 }
 
 body.workpanel-page.dark-mode .task-time-summary {
@@ -1318,8 +1320,12 @@ body.workpanel-page.dark-mode .selection-feedback {
 }
 
 #task-dialog #delete-task-button {
+  display: inline-flex;
+  width: auto;
+  height: auto;
   min-height: 0;
   padding: 6px 0;
+  margin: 0;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -1348,8 +1354,8 @@ body.workpanel-page.dark-mode .selection-feedback {
   align-items: center;
   justify-content: flex-end;
   gap: 12px;
-  margin-top: 16px;
-  padding-top: 12px;
+  margin-top: 8px;
+  padding-top: 8px;
   border-top: 1px solid #e8eeec;
 }
 
@@ -1982,10 +1988,10 @@ body.workpanel-page.dark-mode .selection-feedback {
   place-items: center;
   padding: 0;
   margin: 0;
-  border: 1px solid transparent;
-  border-radius: 7px;
-  background: transparent;
-  color: #a14e3b;
+  border: 1px solid #147d70;
+  border-radius: 8px;
+  background: #147d70;
+  color: #fff;
   cursor: pointer;
   transition:
     background-color 150ms ease,
@@ -2003,14 +2009,14 @@ body.workpanel-page.dark-mode .selection-feedback {
 }
 
 .hour-delete-button:hover:not(:disabled) {
-  border-color: #f0d3cd;
-  background: #fff3f0;
-  color: #8f3529;
+  border-color: #10695e;
+  background: #10695e;
+  color: #fff;
   transform: none;
 }
 
 .hour-delete-button:focus-visible {
-  outline: 2px solid #b96758;
+  outline: 2px solid #278e80;
   outline-offset: 2px;
 }
 
@@ -2079,4 +2085,31 @@ body.workpanel-page.dark-mode .selection-feedback {
 }
 .task-card.note-pink {
   background: rgb(242 153 190 / 54%);
+}
+
+.google-auth-button {
+  gap: 8px;
+  margin-top: 14px;
+  height: 42px;
+  border: 1px solid #dadce0;
+  border-radius: 7px;
+  background-color: transparent;
+  color: #3c4043;
+  font: 500 14px Arial, sans-serif;
+  box-shadow: none;
+}
+
+.google-auth-button svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+}
+
+.google-auth-button:hover {
+  transform: none;
+  border-color: #aeb4b8;
+  background-color: transparent;
+  color: #3c4043;
+  box-shadow: none;
 }
