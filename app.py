@@ -304,6 +304,36 @@ def api_task_hours(task_id):
   except Exception:
     app.logger.exception('Erro ao salvar horas registradas na tarefa.')
     return {'error': 'Não foi possível salvar as horas registradas.'}, 500
+
+@app.route('/api/tasks/<task_id>/hours/<hour_id>', methods=['DELETE'])
+def delete_task_hour(task_id, hour_id):
+  user = current_session_user()
+  if not user:
+    return {'error': 'Sua sessão expirou. Entre novamente.'}, 401
+
+  task_ref = db.reference(f'projects/{user["uid"]}/{task_id}')
+  try:
+    task_record = task_ref.get()
+    if not isinstance(task_record, dict):
+      return {'error': 'Tarefa não encontrada.'}, 404
+    if normalize_task_status(task_record.get('status')) == 'completed':
+      return {'error': 'Tarefas concluídas estão bloqueadas para alterações.'}, 409
+
+    hours_ref = task_ref.child('tasks')
+    hour_ref = hours_ref.child(hour_id)
+    if not isinstance(hour_ref.get(), dict):
+      return {'error': 'Registro de horas não encontrado.'}, 404
+
+    hour_ref.delete()
+    remaining_hours = hours_ref.get() or {}
+    return {
+      'message': 'Registro de horas excluído com sucesso.',
+      'hours_count': len(remaining_hours) if isinstance(remaining_hours, dict) else 0,
+      'total_hours': task_hours_total(remaining_hours)
+    }
+  except Exception:
+    app.logger.exception('Não foi possível excluir o registro de horas.')
+    return {'error': 'Não foi possível excluir o registro de horas.'}, 500
  
 @app.route('/logout', methods=['POST'])
 def logout():
