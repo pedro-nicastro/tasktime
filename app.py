@@ -1,15 +1,20 @@
 import math;
+import os;
 from datetime import datetime, timedelta, timezone
 from flask import Flask, render_template, request, redirect, url_for, make_response;
+from dotenv import load_dotenv;
 import firebase_admin;
-from firebase_admin import credentials, auth, db;
+from firebase_admin import credentials, auth, db, exceptions;
 from flask_cors import CORS
 
 
+load_dotenv()
+
 app = Flask(__name__)
+app.config['API_URL'] = os.getenv('API_URL', 'https://tasktime-2i69.onrender.com')
 CORS(app)
-firebase_admin.initialize_app(credentials.Certificate("serviceAccountKey.json"),
-{'databaseURL': 'https://nrhours-d92cf-default-rtdb.firebaseio.com'})
+firebase_admin.initialize_app(credentials.Certificate(os.getenv('FIREBASE_CREDENTIALS', 'serviceAccountKey.json')),
+{'databaseURL': os.getenv('FIREBASE_DATABASE_URL', 'https://nrhours-d92cf-default-rtdb.firebaseio.com')})
 
 @app.route('/')
 def index():
@@ -23,7 +28,7 @@ def register():
 def api_register():
   data = request.get_json(silent=True) or {}
   if not isinstance(data, dict):
-    return {'error': 'Dados de cadastro inválidos.'}
+    return {'error': 'Dados de cadastro inválidos.'}, 400
   
   name = data.get('name')
   email = data.get('email')
@@ -49,7 +54,7 @@ def api_register():
     )
   except auth.EmailAlreadyExistsError:
     return {'error': 'Já existe uma conta cadastrada com esse e-mail.'}, 409
-  except ValueError:
+  except (ValueError, exceptions.InvalidArgumentError):
     return {'error': 'Confira o e-mail e a senha informados.'}, 400
   except Exception:
     app.logger.exception('Erro ao criar usuário no Firebase Authentication')
