@@ -95,16 +95,6 @@ O backend também precisa apontar para o Realtime Database correto. A URL está 
 
 > **Observação sobre execução local:** os templates atualmente enviam as chamadas da API para o endereço do serviço no Render. Para apontar o frontend para o Flask local, altere a constante `API_URL` nos templates para `http://127.0.0.1:5000` enquanto desenvolve localmente.
 
-## Executar com Gunicorn
-
-Para iniciar o aplicativo com Gunicorn, use:
-
-```bash
-gunicorn app:app
-```
-
-O processo precisa ter acesso à credencial do Firebase Admin no caminho `serviceAccountKey.json` e à instância correta do Realtime Database.
-
 ## Estrutura do projeto
 
 ```text
