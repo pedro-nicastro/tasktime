@@ -203,6 +203,7 @@
                 <th scope="col">Data</th>
                 <th scope="col">O que foi feito</th>
                 <th scope="col">Horas</th>
+                <th scope="col"><span class="visually-hidden">Ações</span></th>
               </tr>
             </thead>
             <tbody id="hours-list"></tbody>
@@ -315,11 +316,16 @@
       const toplineDetails = document.createElement("div");
       toplineDetails.className = "card-topline-details";
       addText(toplineDetails, "span", "task-category", "TAREFA");
-      const totalBadge = addText(toplineDetails, "span", "task-time-badge", formatHours(task.total_hours));
+      const totalBadge = document.createElement("span");
+      totalBadge.className = "task-time-badge";
+      totalBadge.textContent = formatHours(task.total_hours);
       totalBadge.setAttribute("aria-label", "Tempo total " + formatHours(task.total_hours));
       topline.appendChild(toplineDetails);
       if (task.status === "completed") {
+        toplineDetails.appendChild(totalBadge);
         addText(topline, "span", "task-completed-badge", "✓ Concluído");
+      } else {
+        topline.appendChild(totalBadge);
       }
       card.appendChild(topline);
 
@@ -483,6 +489,27 @@
         addText(item, "td", "hours-date", formatDate(hourEntry.date));
         addText(item, "td", "task-description", hourEntry.description);
         addText(item, "td", "hours-value", formatHours(hourEntry.hours));
+        const actionsCell = document.createElement("td");
+        actionsCell.className = "hours-actions";
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "hour-delete-button";
+        deleteButton.type = "button";
+        deleteButton.disabled = isCompleted;
+        deleteButton.setAttribute(
+          "aria-label",
+          "Excluir registro de " + formatHours(hourEntry.hours) + " em " + formatDate(hourEntry.date)
+        );
+        deleteButton.title = isCompleted ? "Tarefas concluídas estão bloqueadas" : "Excluir registro de horas";
+        const trashIcon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        trashIcon.setAttribute("viewBox", "0 0 20 20");
+        trashIcon.setAttribute("aria-hidden", "true");
+        const trashPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        trashPath.setAttribute("d", "M3.5 5.5h13M8 5.5V3.7h4v1.8m3.1 0-.7 10.8H5.6L4.9 5.5M8 8.5v5m4-5v5");
+        trashIcon.appendChild(trashPath);
+        deleteButton.appendChild(trashIcon);
+        deleteButton.addEventListener("click", () => deleteHourEntry(hourEntry.id, hourEntry.date));
+        actionsCell.appendChild(deleteButton);
+        item.appendChild(actionsCell);
         hoursList.appendChild(item);
       });
       document.getElementById("empty-hours").hidden = hours.length > 0;
@@ -526,6 +553,26 @@
         error.hidden = false;
       } finally {
         button.disabled = false;
+      }
+    }
+
+    async function deleteHourEntry(hourId, date) {
+      if (!activeTaskId || !hourId) return;
+      if (!window.confirm("Excluir o registro de horas de " + formatDate(date) + "?")) return;
+
+      const error = document.getElementById("hours-error");
+      error.hidden = true;
+      try {
+        await apiRequest(
+          "/api/tasks/" + encodeURIComponent(activeTaskId) + "/hours/" + encodeURIComponent(hourId),
+          { method: "DELETE" }
+        );
+        const result = await apiRequest("/api/tasks/" + encodeURIComponent(activeTaskId));
+        renderTaskDetails(result.task);
+        await loadTasks();
+      } catch (requestError) {
+        error.textContent = requestError.message;
+        error.hidden = false;
       }
     }
 
