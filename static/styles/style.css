@@ -684,7 +684,7 @@ button:hover {
   border-radius: 999px;
   background: #e2f2e5;
   color: #245d31;
-  font-size: 70%;
+  font-size: calc(70% + 2px);
   font-weight: 700;
   letter-spacing: 0.03em;
   text-transform: uppercase;
@@ -1085,6 +1085,20 @@ body.workpanel-page.dark-mode .hours-table td {
   border-bottom-color: #35484c;
 }
 
+body.workpanel-page.dark-mode .hours-value {
+  color: #9ae7ce;
+}
+
+body.workpanel-page.dark-mode .hour-delete-button {
+  color: #efb8a8;
+}
+
+body.workpanel-page.dark-mode .hour-delete-button:hover:not(:disabled) {
+  border-color: #754a41;
+  background: rgb(161 78 59 / 22%);
+  color: #ffd0c2;
+}
+
 body.workpanel-page.dark-mode .task-time-summary {
   border-color: #315d53;
   background: #1f3833;
@@ -1221,7 +1235,7 @@ body.workpanel-page.dark-mode .selection-feedback {
 
 .task-card p {
   display: -webkit-box;
-  max-height: 38px;
+  max-height: calc(2 * 1.55em);
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -1383,7 +1397,7 @@ body.workpanel-page.dark-mode .selection-feedback {
 .task-category,
 .priority,
 .completed-label {
-  font-size: 9.7px;
+  font-size: 11.7px;
   font-weight: 700;
   letter-spacing: 0.25px;
 }
@@ -1420,7 +1434,7 @@ body.workpanel-page.dark-mode .selection-feedback {
   margin: 13px 0 6px;
   color: #24383e;
   font:
-    700 15px/1.3 Manrope,
+    700 17px/1.3 Manrope,
     sans-serif;
 }
 
@@ -1428,7 +1442,7 @@ body.workpanel-page.dark-mode .selection-feedback {
   min-height: 38px;
   margin: 0;
   color: #5e6e72;
-  font-size: 11.9px;
+  font-size: 13.9px;
   line-height: 1.55;
 }
 
@@ -1445,7 +1459,7 @@ body.workpanel-page.dark-mode .selection-feedback {
   border-radius: 5px;
   background: rgb(255 255 255 / 58%);
   color: #667579;
-  font-size: 9.7px;
+  font-size: 11.7px;
 }
 
 .card-footer {
@@ -1459,7 +1473,7 @@ body.workpanel-page.dark-mode .selection-feedback {
   align-items: center;
   gap: 6px;
   color: #667579;
-  font-size: 10.8px;
+  font-size: 12.8px;
 }
 
 .owner-avatar {
@@ -1682,7 +1696,7 @@ body.workpanel-page.dark-mode .selection-feedback {
   border-radius: 6px;
   background: rgb(255 255 255 / 65%);
   color: #327c70;
-  font-size: 10.8px;
+  font-size: 12.8px;
   font-weight: 700;
 }
 
@@ -1937,6 +1951,13 @@ body.workpanel-page.dark-mode .selection-feedback {
 
 .hours-table th:last-child,
 .hours-table td:last-child {
+  width: 42px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.hours-table th:nth-last-child(2),
+.hours-table td:nth-last-child(2) {
   width: 66px;
   text-align: right;
   white-space: nowrap;
@@ -1951,6 +1972,51 @@ body.workpanel-page.dark-mode .selection-feedback {
   font:
     700 13px Manrope,
     sans-serif;
+}
+
+.hour-delete-button {
+  display: inline-grid;
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  place-items: center;
+  padding: 0;
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: #a14e3b;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.hour-delete-button svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.hour-delete-button:hover:not(:disabled) {
+  border-color: #f0d3cd;
+  background: #fff3f0;
+  color: #8f3529;
+  transform: none;
+}
+
+.hour-delete-button:focus-visible {
+  outline: 2px solid #b96758;
+  outline-offset: 2px;
+}
+
+#task-dialog .hour-delete-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
 }
 
 .task-empty {
