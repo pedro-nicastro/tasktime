@@ -174,7 +174,7 @@ def api_tasks():
     'description': description.strip(),
     'status': status,
     'created_at': datetime.now(timezone.utc).isoformat(timespec='seconds'),
-    'tasks': {}  # Keep existing Firebase schema so earlier records remain readable.
+    'tasks': {}  
   }
   task_ref = tasks_ref.push()
   try:
@@ -287,7 +287,7 @@ def api_task_hours(task_id):
       return {'error': 'Tarefa não encontrada.'}, 404
     if normalize_task_status(task_record.get('status')) == 'completed':
       return {'error': 'Tarefas concluídas estão bloqueadas para alterações.'}, 409
-    hours_ref = task_ref.child('tasks')  # Legacy child key stores hour records.
+    hours_ref = task_ref.child('tasks')  
     hour_ref = hours_ref.push()
     hour_entry = {
       'description': description.strip(),
