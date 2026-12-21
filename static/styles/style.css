@@ -332,8 +332,9 @@ button:hover {
 }
 .workpanel-page {
   display: flex;
-  min-height: 100vh;
-  overflow-x: hidden;
+  height: 100vh;
+  min-height: 0;
+  overflow: hidden;
   flex-direction: column;
   background: #f4f6f5;
   color: #172a31;
@@ -412,8 +413,9 @@ button:hover {
 .workspace-main {
   display: flex;
   width: 100%;
-  min-height: calc(100vh - 76px);
-  flex: 1 0 auto;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
   flex-direction: column;
   margin: 0;
   padding: 30px clamp(22px, 5vw, 72px) 20px;
@@ -557,15 +559,17 @@ button:hover {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: stretch;
   gap: 16px;
-  overflow: visible;
+  min-height: 0;
+  overflow: hidden;
   padding: 2px;
 }
 
 .kanban-column {
   display: flex;
   min-width: 0;
-  min-height: 450px;
+  min-height: 0;
   flex-direction: column;
+  overflow: hidden;
   padding: 12px;
   border: 1px solid #e7ecea;
   border-radius: 12px;
@@ -621,15 +625,42 @@ button:hover {
 
 .task-board-list {
   display: grid;
-  flex: 0 0 auto;
+  min-height: 0;
+  flex: 1 1 auto;
+  grid-auto-rows: max-content;
   gap: 12px;
   align-content: start;
-  overflow: visible;
+  overflow-x: hidden;
+  overflow-y: auto;
   padding: 1px 2px 3px 0;
+  scrollbar-color: #aeb9b6 transparent;
+  scrollbar-width: thin;
+}
+
+.task-board-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.task-board-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.task-board-list::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: #aeb9b6;
+  background-clip: padding-box;
+}
+
+.task-board-list::-webkit-scrollbar-thumb:hover {
+  background-color: #879793;
+  background-clip: padding-box;
 }
 
 .task-card {
   position: relative;
+  min-height: 160px;
+  align-self: start;
   padding: 15px 14px 12px;
   border: 1px solid rgb(38 57 63 / 7%);
   border-radius: 9px;
@@ -671,8 +702,7 @@ button:hover {
   gap: 0.55rem;
 }
 .task-card.is-locked {
-  border: 2px solid #5b8f68;
-  box-shadow: 0 4px 14px rgb(46 110 64 / 14%);
+  opacity: 0.6;
 }
 
 .task-completed-badge {
@@ -933,6 +963,20 @@ body.workpanel-page.dark-mode .kanban-column {
   background: #1b2a2e;
 }
 
+body.workpanel-page.dark-mode .task-board-list {
+  scrollbar-color: #607477 transparent;
+}
+
+body.workpanel-page.dark-mode .task-board-list::-webkit-scrollbar-thumb {
+  background-color: #607477;
+  background-clip: padding-box;
+}
+
+body.workpanel-page.dark-mode .task-board-list::-webkit-scrollbar-thumb:hover {
+  background-color: #819697;
+  background-clip: padding-box;
+}
+
 body.workpanel-page.dark-mode .column-heading {
   border-color: #304246;
 }
@@ -959,28 +1003,22 @@ body.workpanel-page.dark-mode .task-card {
 }
 
 body.workpanel-page.dark-mode .task-card.note-yellow {
-  border-color: #9b8758;
-  background: #5b5031;
+  background: #111a1d;
 }
 body.workpanel-page.dark-mode .task-card.note-lilac {
-  border-color: #9079ad;
-  background: #524269;
+  background: #111a1d;
 }
 body.workpanel-page.dark-mode .task-card.note-peach {
-  border-color: #ad7c62;
-  background: #614432;
+  background: #111a1d;
 }
 body.workpanel-page.dark-mode .task-card.note-green {
-  border-color: #739b7c;
-  background: #385941;
+  background: #111a1d;
 }
 body.workpanel-page.dark-mode .task-card.note-blue {
-  border-color: #7899af;
-  background: #39556a;
+  background: #111a1d;
 }
 body.workpanel-page.dark-mode .task-card.note-pink {
-  border-color: #a47a91;
-  background: #594052;
+  background: #111a1d;
 }
 
 body.workpanel-page.dark-mode .task-card h3 {
@@ -997,9 +1035,9 @@ body.workpanel-page.dark-mode .task-card .card-tags {
 }
 
 body.workpanel-page.dark-mode .task-card .card-tags span {
-  border: 1px solid #829d98;
-  background: #455956;
-  color: #f0f6f4;
+  border: 1px solid rgb(23 59 103 / 25%);
+  background: rgb(147 197 253 / 40%);
+  color: #d8eaff;
   font-weight: 700;
 }
 
@@ -1224,23 +1262,19 @@ body.workpanel-page.dark-mode .selection-feedback {
   display: flex;
   flex-direction: column;
   height: auto;
-  min-height: 0;
+  min-height: 160px;
 }
 
 .task-card h3 {
-  display: -webkit-box;
-  max-height: 2.6em;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  display: block;
+  max-height: none;
+  overflow: visible;
 }
 
 .task-card p {
-  display: -webkit-box;
-  max-height: calc(2 * 1.55em);
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  display: block;
+  max-height: none;
+  overflow: visible;
 }
 
 .task-card .card-footer {
@@ -1437,6 +1471,8 @@ body.workpanel-page.dark-mode .selection-feedback {
 }
 
 .task-card h3 {
+  overflow-wrap: anywhere;
+  white-space: normal;
   margin: 13px 0 6px;
   color: #24383e;
   font:
@@ -1445,6 +1481,7 @@ body.workpanel-page.dark-mode .selection-feedback {
 }
 
 .task-card p {
+  overflow-wrap: anywhere;
   min-height: 38px;
   margin: 0;
   color: #5e6e72;
@@ -1624,15 +1661,28 @@ body.workpanel-page.dark-mode .selection-feedback {
 }
 
 @media (max-width: 500px) {
-  .kanban-column {
+  .workpanel-page {
+    height: auto;
+    min-height: 100vh;
+    overflow: auto;
+  }
+
+  .workspace-main {
     min-height: 0;
+    overflow: visible;
+  }
+
+  .kanban-column {
+    height: 400px;
+    min-height: 400px;
   }
 
   .kanban-board {
+    min-height: 0;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
     grid-auto-flow: row;
-    grid-auto-rows: minmax(220px, auto);
+    grid-auto-rows: 400px;
     gap: 12px;
     overflow-x: hidden;
     overflow-y: visible;
@@ -1715,12 +1765,17 @@ body.workpanel-page.dark-mode .selection-feedback {
   max-width: none;
   max-height: min(90vh, 850px);
   padding: 26px;
-  overflow: auto;
+  overflow: hidden;
   border: 1px solid #e4ebe8;
   border-radius: 16px;
   background: #fff;
   color: #172a31;
   box-shadow: 0 24px 80px rgb(16 43 53 / 22%);
+}
+
+#create-task-dialog form {
+  max-height: calc(90vh - 110px);
+  overflow-y: auto;
 }
 
 .workspace-dialog::backdrop {
@@ -1787,7 +1842,7 @@ body.workpanel-page.dark-mode .selection-feedback {
 
 .dialog-field textarea {
   min-height: 80px;
-  resize: vertical;
+  resize: none;
   line-height: 1.5;
 }
 
@@ -1824,6 +1879,40 @@ body.workpanel-page.dark-mode .selection-feedback {
 
 .task-dialog {
   width: min(700px, calc(100vw - 32px));
+  height: min(90vh, 850px);
+  flex-direction: column;
+}
+
+.task-dialog[open] {
+  display: flex;
+}
+
+.task-dialog .dialog-heading,
+.task-dialog .task-time-summary,
+.task-dialog-footer {
+  flex: 0 0 auto;
+}
+
+.task-dialog .dialog-heading > div {
+  min-width: 0;
+}
+
+.task-dialog .dialog-subtitle {
+  overflow-wrap: anywhere;
+}
+
+.task-dialog .hours-entry-section {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.task-dialog .hours-table-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
 }
 
 .dialog-subtitle {
@@ -2069,22 +2158,64 @@ body.workpanel-page.dark-mode .selection-feedback {
   }
 }
 .task-card.note-yellow {
-  background: rgb(255 225 112 / 58%);
+  background: var(--page-bg, #f5f7f6);
 }
 .task-card.note-lilac {
-  background: rgb(196 167 255 / 54%);
+  background: var(--page-bg, #f5f7f6);
 }
 .task-card.note-peach {
-  background: rgb(255 178 122 / 54%);
+  background: var(--page-bg, #f5f7f6);
 }
 .task-card.note-green {
-  background: rgb(137 218 161 / 54%);
+  background: var(--page-bg, #f5f7f6);
 }
 .task-card.note-blue {
-  background: rgb(133 190 241 / 56%);
+  background: var(--page-bg, #f5f7f6);
 }
 .task-card.note-pink {
-  background: rgb(242 153 190 / 54%);
+  background: var(--page-bg, #f5f7f6);
+}
+
+.card-tags span {
+  background: rgb(147 197 253 / 40%);
+  color: #173b67;
+}
+
+.card-tags .created-at-tag,
+body.workpanel-page.dark-mode .task-card .card-tags .created-at-tag {
+  background: rgb(196 167 255 / 40%);
+  color: #4c287f;
+}
+
+body.workpanel-page.dark-mode .task-card .card-tags .created-at-tag {
+  color: #f0ddff;
+}
+
+.google-auth-button {
+  gap: 8px;
+  margin-top: 14px;
+  height: 42px;
+  border: 1px solid #dadce0;
+  border-radius: 7px;
+  background-color: transparent;
+  color: #3c4043;
+  font: 500 14px;
+  box-shadow: none;
+}
+
+.google-auth-button svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+}
+
+.google-auth-button:hover {
+  transform: none;
+  border-color: #aeb4b8;
+  background-color: transparent;
+  color: #3c4043;
+  box-shadow: none;
 }
 
 .google-auth-button {

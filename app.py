@@ -1,5 +1,3 @@
-import os;
-import sys;
 import math;
 from datetime import datetime, timedelta, timezone
 from flask import Flask, render_template, request, redirect, url_for, make_response;
@@ -11,8 +9,8 @@ from flask_cors import CORS
 app = Flask(__name__)
 CORS(app)
 firebase_admin.initialize_app(credentials.Certificate("serviceAccountKey.json"),
-  {'databaseURL': 'https://nrhours-d92cf-default-rtdb.firebaseio.com'}
-)
+{'databaseURL': 'https://nrhours-d92cf-default-rtdb.firebaseio.com'})
+
 @app.route('/')
 def index():
   return render_template('index.html', nome='login');
@@ -25,12 +23,15 @@ def register():
 def api_register():
   data = request.get_json(silent=True) or {}
   if not isinstance(data, dict):
-    return {'error': 'Dados de cadastro inválidos.'}, 400
+    return {'error': 'Dados de cadastro inválidos.'}
+  
   name = data.get('name')
   email = data.get('email')
   password = data.get('password')
+  
   if not isinstance(name, str) or not name.strip() or not isinstance(email, str) or not email.strip() or not isinstance(password, str) or not password:
     return {'error': 'Preencha todos os campos.'}, 400
+  
   name = name.strip()
   email = email.strip()
   if len(name) > 100 or len(email) > 254:
@@ -39,6 +40,7 @@ def api_register():
     return {'error': 'A senha precisa ter pelo menos 6 caracteres.'}, 400
   if len(password) > 128:
     return {'error': 'A senha deve ter no máximo 128 caracteres.'}, 400
+  
   try:
     user = auth.create_user(
       email=email,
@@ -61,7 +63,7 @@ def api_register():
   except Exception:
     app.logger.exception('Usuário criado, mas não foi possível salvar o perfil no Realtime Database')
     return {'error': 'A conta foi criada, mas não foi possível salvar o perfil. Procure o suporte.'}, 500
-  return {'success': True, 'uid': user.uid}, 201
+  return {'success': True, 'uid': user.uid}
   
 @app.route('/session', methods=['POST'])
 def make_session():
@@ -119,7 +121,6 @@ LEGACY_TASK_STATUSES = {
   'progress': 'review',
   'done': 'completed'
 }
-
 def normalize_task_status(status):
   if not isinstance(status, str):
     return 'backlog'
@@ -148,6 +149,7 @@ def api_tasks():
             'description': task_record.get('description', ''),
             'status': normalize_task_status(task_record.get('status')),
             'created_at': task_record.get('created_at', ''),
+            'completed_at': task_record.get('completed_at', ''),
             'hours_count': len(hour_entries) if isinstance(hour_entries, dict) else 0,
             'total_hours': task_hours_total(hour_entries),
           })
@@ -165,16 +167,18 @@ def api_tasks():
   status = data.get('status', 'backlog')
   if not isinstance(name, str) or not name.strip() or len(name.strip()) > 100:
       return {'error': 'O nome da tarefa é obrigatório e deve ter até 100 caracteres.'}, 400
-  if not isinstance(description, str) or len(description.strip()) > 500:
-      return {'error': 'A descrição da tarefa deve ter até 500 caracteres.'}, 400
+  if not isinstance(description, str) or len(description.strip()) > 250:
+      return {'error': 'A descrição da tarefa deve ter até 100 caracteres.'}, 400
   if not isinstance(status, str) or status not in TASK_STATUSES:
     return {'error': 'Escolha uma coluna válida para a tarefa.'}, 400
+  created_at = datetime.now(timezone.utc).isoformat(timespec='seconds')
   task_record = {
     'name': name.strip(),
     'description': description.strip(),
     'status': status,
-    'created_at': datetime.now(timezone.utc).isoformat(timespec='seconds'),
-    'tasks': {}  
+    'created_at': created_at,
+    'completed_at': created_at if status == 'completed' else '',
+    'tasks': {} 
   }
   task_ref = tasks_ref.push()
   try:
@@ -185,6 +189,7 @@ def api_tasks():
       'description': task_record['description'],
       'status': task_record['status'],
       'created_at': task_record['created_at'],
+      'completed_at': task_record['completed_at'],
       'hours_count': 0,
       'total_hours': 0
     }}, 201
@@ -197,6 +202,7 @@ def api_task(task_id):
   user = current_session_user()
   if not user:
     return {'error': 'Sua sessão expirou. Entre novamente.'}, 401
+  
   if request.method == 'PATCH':
     data = request.get_json(silent=True)
     status = data.get('status') if isinstance(data, dict) else None
@@ -209,8 +215,13 @@ def api_task(task_id):
         return {'error': 'Tarefa não encontrada.'}, 404
       if normalize_task_status(task_record.get('status')) == 'completed':
         return {'error': 'Tarefas concluídas estão bloqueadas e só podem ser excluídas.'}, 409
-      task_ref.update({'status': status})
+      updates = {'status': status}
+      if status == 'completed':
+        updates['completed_at'] = datetime.now(timezone.utc).isoformat(timespec='seconds')
+      task_ref.update(updates)
       task_record['status'] = status
+      if status == 'completed':
+        task_record['completed_at'] = updates['completed_at']
       return {'task': {
         'id': task_id,
         'name': task_record.get('name', 'Tarefa sem nome'),
@@ -220,6 +231,7 @@ def api_task(task_id):
     except Exception:
       app.logger.exception('Não foi possível atualizar o status da tarefa.')
       return {'error': 'Não foi possível atualizar o status da tarefa.'}, 500
+    
   if request.method == 'DELETE':
     task_ref = db.reference(f'projects/{user["uid"]}/{task_id}')
     try:
@@ -230,6 +242,7 @@ def api_task(task_id):
     except Exception:
       app.logger.exception('Não foi possível excluir a tarefa.')
       return {'error': 'Não foi possível excluir a tarefa.'}, 500
+    
   try:
     task_record = db.reference(f'projects/{user["uid"]}/{task_id}').get()
   except Exception:
@@ -343,4 +356,3 @@ def logout():
 
 if __name__ == '__main__':
   app.run(debug=True)
-  

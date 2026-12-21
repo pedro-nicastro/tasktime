@@ -7,9 +7,7 @@
   <meta name="theme-color" content="#f4f6f5">
   <title>Tarefas | Timetask</title>
   <link rel="stylesheet" href="./static/styles/style.css">
-  <style>
-   
-  </style>
+
 </head>
 
 <body class="workpanel-page">
@@ -60,7 +58,7 @@
     <section class="dashboard-heading" aria-labelledby="page-title">
       <div>
         <span class="section-kicker">SEU ESPAÇO DE TRABALHO</span>
-        <h1 id="page-title">Tarefas da equipe</h1>
+        <h1 id="page-title">Suas Tarefas</h1>
         <p>Crie tarefas e registre as horas trabalhadas em cada uma.</p>
       </div>
       <button class="create-task-button" id="open-create-task" type="button">
@@ -125,7 +123,7 @@
       </label>
       <label class="dialog-field">
         <span>Descrição breve</span>
-        <textarea name="description" rows="3" maxlength="500" placeholder="Qual é o objetivo desta tarefa?"></textarea>
+        <textarea name="description" rows="3" maxlength="100" placeholder="Qual é o objetivo desta tarefa?"></textarea>
       </label>
       <label class="dialog-field">
         <span>Coluna inicial</span>
@@ -298,6 +296,13 @@
       return element;
     }
 
+    function formatTaskDate(value) {
+      if (!value) return "";
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return "";
+      return new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo" }).format(date);
+    }
+
     function createTaskCard(task, index) {
       const card = document.createElement("article");
       card.className = "task-card " + noteColors[index % noteColors.length];
@@ -321,12 +326,7 @@
       totalBadge.textContent = formatHours(task.total_hours);
       totalBadge.setAttribute("aria-label", "Tempo total " + formatHours(task.total_hours));
       topline.appendChild(toplineDetails);
-      if (task.status === "completed") {
-        toplineDetails.appendChild(totalBadge);
-        addText(topline, "span", "task-completed-badge", "✓ Concluído");
-      } else {
-        topline.appendChild(totalBadge);
-      }
+      topline.appendChild(totalBadge);
       card.appendChild(topline);
 
       addText(card, "h3", "", task.name);
@@ -335,7 +335,12 @@
       const tags = document.createElement("div");
       tags.className = "card-tags";
       addText(tags, "span", "", (task.hours_count || 0) + ((task.hours_count || 0) === 1 ? " registro" : " registros"));
-      addText(tags, "span", "", "Tempo registrado");
+      const createdDate = formatTaskDate(task.created_at);
+      const completedDate = formatTaskDate(task.completed_at);
+      addText(tags, "span", "created-at-tag", "Criada em " + (createdDate || "data indisponível"));
+      if (task.status === "completed" && completedDate) {
+        addText(tags, "span", "", "Concluída em " + completedDate);
+      }
       card.appendChild(tags);
 
       card.addEventListener("click", () => openTask(task.id));
@@ -449,9 +454,9 @@
       showFeedback("Tarefa movida.");
 
       apiRequest("/api/tasks/" + encodeURIComponent(taskId), {
-          method: "PATCH",
-          body: JSON.stringify({ status })
-        }).catch(async (error) => {
+        method: "PATCH",
+        body: JSON.stringify({ status })
+      }).catch(async (error) => {
         showFeedback(error.message);
         await loadTasks();
       });
@@ -655,7 +660,7 @@
         });
         createTaskDialog.close();
         await loadTasks();
-        if (result.task && result.task.id) await openTask(result.task.id);
+        document.getElementById("open-create-task").focus();
       } catch (requestError) {
         error.textContent = requestError.message;
         error.hidden = false;
