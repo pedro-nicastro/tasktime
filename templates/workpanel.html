@@ -250,16 +250,19 @@
     const themeToggle = document.getElementById("theme-toggle");
     const savedTheme = localStorage.getItem("timetask-theme");
     if (savedTheme !== "light") document.body.classList.add("dark-mode");
-    themeToggle.setAttribute("aria-pressed", String(document.body.classList.contains("dark-mode")));
-    themeToggle.querySelector(".theme-toggle-icon").textContent = document.body.classList.contains("dark-mode") ? "☀" : "☾";
-    themeToggle.querySelector(".theme-toggle-label").textContent = document.body.classList.contains("dark-mode") ? "Modo claro" : "Modo escuro";
+    function syncThemeToggle() {
+      const darkModeEnabled = document.body.classList.contains("dark-mode");
+      themeToggle.setAttribute("aria-pressed", String(darkModeEnabled));
+      themeToggle.querySelector(".theme-toggle-icon").textContent = darkModeEnabled ? "☾" : "☀";
+      themeToggle.querySelector(".theme-toggle-label").textContent = darkModeEnabled ? "Modo escuro" : "Modo claro";
+      themeToggle.setAttribute("aria-label", darkModeEnabled ? "Modo escuro ativado" : "Modo claro ativado");
+    }
+    syncThemeToggle();
 
     themeToggle.addEventListener("click", () => {
       const darkModeEnabled = document.body.classList.toggle("dark-mode");
       localStorage.setItem("timetask-theme", darkModeEnabled ? "dark" : "light");
-      themeToggle.setAttribute("aria-pressed", String(darkModeEnabled));
-      themeToggle.querySelector(".theme-toggle-icon").textContent = darkModeEnabled ? "☀" : "☾";
-      themeToggle.querySelector(".theme-toggle-label").textContent = darkModeEnabled ? "Modo claro" : "Modo escuro";
+      syncThemeToggle();
     });
 
     async function apiRequest(url, options = {}) {
