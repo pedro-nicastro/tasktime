@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#102b35">
   <title>Acessar sua conta | Timetask</title>
-  <link rel="stylesheet" href="../static/styles/style.css">
+  <link rel="stylesheet" href="./static/styles/style.css">
 </head>
 
 <body>
@@ -58,7 +58,15 @@
 
           <button type="submit">Entrar na plataforma <span aria-hidden="true">→</span></button>
         </form>
-        <button id="google-login" type="button">Entrar com Google</button>
+        <button class="google-auth-button" id="google-login" type="button">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#4285F4" d="M47.04 24.55c0-1.7-.15-3.33-.44-4.91H24v9.3h12.94a11.07 11.07 0 0 1-4.8 7.26v6h7.77c4.55-4.19 7.13-10.37 7.13-17.65z" />
+            <path fill="#34A853" d="M24 48c6.48 0 11.92-2.15 15.89-5.8l-7.77-6c-2.15 1.45-4.9 2.3-8.12 2.3-6.25 0-11.55-4.22-13.45-9.9H2.52v6.18C6.5 42.67 14.62 48 24 48z" />
+            <path fill="#FBBC05" d="M10.55 28.6A14.4 14.4 0 0 1 9.8 24c0-1.6.27-3.14.75-4.6v-6.18H2.52A23.9 23.9 0 0 0 0 24c0 3.87.93 7.55 2.52 10.78z" />
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.72 1.22 9.22 3.6l6.9-6.9C35.92 2.4 30.48 0 24 0 14.62 0 6.5 5.33 2.52 13.22l8.03 6.18C12.45 13.72 17.75 9.5 24 9.5z" />
+          </svg>
+          <span>Entrar com Google</span>
+        </button>
         <p id="login-error" role="alert"></p>
 
         <p id="erro" role="alert" aria-live="polite"></p>
