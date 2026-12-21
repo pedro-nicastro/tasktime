@@ -16,7 +16,7 @@
       <span class="workspace-brand-mark" aria-hidden="true">TT</span>
       <span>Timetask</span>
     </a>
-    <!--  <div class="workspace-header-actions"> -->
+
     <div class="workspace-account">
       <details class="account-menu">
         <summary class="account-menu-toggle" aria-label="Abrir menu da conta">
@@ -50,15 +50,14 @@
         </div>
       </details>
     </div>
-    <!--   <button type="button" id="logout-button">Sair</button> -->
-    <!-- </div> -->
+
   </header>
 
   <main class="workspace-main">
     <section class="dashboard-heading" aria-labelledby="page-title">
       <div>
         <span class="section-kicker">SEU ESPAÇO DE TRABALHO</span>
-        <h1 id="page-title">Suas Tarefas</h1>
+        <h1 id="page-title">Suas tarefas</h1>
         <p>Crie tarefas e registre as horas trabalhadas em cada uma.</p>
       </div>
       <button class="create-task-button" id="open-create-task" type="button">
@@ -66,6 +65,7 @@
       </button>
     </section>
     <div class="board-error" id="board-error" role="alert" hidden></div>
+    <p class="board-scroll-hint"><span aria-hidden="true">←</span> Deslize para ver as outras colunas <span aria-hidden="true">→</span></p>
 
     <section class="kanban-board" aria-label="Quadro Kanban de tarefas">
       <section class="kanban-column" data-status="backlog" aria-labelledby="backlog-title">
@@ -217,7 +217,7 @@
   </dialog>
 
   <script>
-    const API_URL = "https://tasktime-2i69.onrender.com";
+    const API_URL = {{ config.API_URL|tojson }};
     document.getElementById("logout-form").action = API_URL + "/logout";
 
     const statuses = ["backlog", "in_progress", "review", "completed"];
@@ -272,6 +272,9 @@
           ...(options.headers || {})
         }
       });
+      if (response.status === 401) {
+        window.location.href = "./";
+      }
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) {
         throw new Error(payload.error || "Não foi possível concluir a operação.");
@@ -339,11 +342,14 @@
       const completedDate = formatTaskDate(task.completed_at);
       addText(tags, "span", "created-at-tag", "Criada em " + (createdDate || "data indisponível"));
       if (task.status === "completed" && completedDate) {
-        addText(tags, "span", "", "Concluída em " + completedDate);
+        addText(tags, "span", "completed-at-tag", "Concluída em " + completedDate);
       }
       card.appendChild(tags);
 
-      card.addEventListener("click", () => openTask(task.id));
+      card.addEventListener("click", () => {
+        if (Date.now() < suppressTaskClickUntil) return;
+        openTask(task.id);
+      });
       card.addEventListener("keydown", (event) => {
         if (event.key !== "Enter" && event.key !== " ") return;
         event.preventDefault();
@@ -384,6 +390,9 @@
 
     const kanbanBoard = document.querySelector(".kanban-board");
     let draggedTaskId = null;
+    let touchDragState = null;
+    let touchAutoScrollId = null;
+    let suppressTaskClickUntil = 0;
 
     function updateColumnCounts() {
       statuses.forEach((status) => {
@@ -394,6 +403,42 @@
       });
       document.getElementById("empty-hours-board").hidden =
         kanbanBoard.querySelectorAll(".task-card").length > 0;
+    }
+
+    function moveTaskToStatus(taskId, status, animate = false) {
+      if (!statuses.includes(status)) return;
+      const card = [...kanbanBoard.querySelectorAll(".task-card")]
+        .find((item) => item.dataset.taskId === taskId);
+      if (!card) return;
+      const currentStatus = card.closest(".kanban-column")?.dataset.status;
+      if (currentStatus === status) return;
+      if (currentStatus === "completed") {
+        showFeedback("Tarefas concluídas estão bloqueadas.");
+        return;
+      }
+      if (status === "completed" && !window.confirm("Concluir esta tarefa? Depois disso, ela ficará bloqueada para alterações e só poderá ser excluída.")) {
+        return;
+      }
+
+      document.getElementById("tasks-" + status).appendChild(card);
+      if (animate) {
+        card.classList.remove("is-touch-dropped");
+        void card.offsetWidth;
+        card.classList.add("is-touch-dropped");
+        window.setTimeout(() => card.classList.remove("is-touch-dropped"), 240);
+      }
+      const statusLabel = card.querySelector(".task-status-label");
+      if (statusLabel) statusLabel.textContent = statusLabels[status];
+      updateColumnCounts();
+      showFeedback("Tarefa movida.");
+
+      apiRequest("/api/tasks/" + encodeURIComponent(taskId), {
+        method: "PATCH",
+        body: JSON.stringify({ status })
+      }).catch(async (error) => {
+        showFeedback(error.message);
+        await loadTasks();
+      });
     }
 
     kanbanBoard.addEventListener("dragstart", (event) => {
@@ -422,7 +467,7 @@
       if (!column) return;
       event.preventDefault();
       event.dataTransfer.dropEffect = "move";
-      kanbanBoard.querySelectorAll(".kanban-column.is-drop-target").forEach((item) => {
+      kanbanBoard.querySelectorAll(".kanban-column").forEach((item) => {
         item.classList.toggle("is-drop-target", item === column);
       });
     });
@@ -431,35 +476,130 @@
       const column = event.target.closest(".kanban-column");
       if (!column || !draggedTaskId) return;
       event.preventDefault();
-      const status = column.dataset.status;
-      const taskId = draggedTaskId;
-      const card = [...kanbanBoard.querySelectorAll(".task-card")]
-        .find((item) => item.dataset.taskId === taskId);
-      if (!card || !statuses.includes(status)) return;
-      const currentStatus = card.closest(".kanban-column")?.dataset.status;
-      if (currentStatus === status) return;
-      if (currentStatus === "completed") {
-        showFeedback("Tarefas concluídas estão bloqueadas.");
-        return;
-      }
-      if (status === "completed" && !window.confirm("Concluir esta tarefa? Depois disso, ela ficará bloqueada para alterações e só poderá ser excluída.")) {
-        return;
-      }
+      moveTaskToStatus(draggedTaskId, column.dataset.status);
+    });
 
-      // Move o card no DOM imediatamente; a API salva em segundo plano.
-      document.getElementById("tasks-" + status).appendChild(card);
-      const statusLabel = card.querySelector(".task-status-label");
-      if (statusLabel) statusLabel.textContent = statusLabels[status];
-      updateColumnCounts();
-      showFeedback("Tarefa movida.");
+    kanbanBoard.addEventListener("pointerdown", (event) => {
+      if (event.pointerType !== "touch" || !event.isPrimary) return;
+      const card = event.target.closest(".task-card");
+      if (!card || card.closest(".kanban-column")?.dataset.status === "completed") return;
 
-      apiRequest("/api/tasks/" + encodeURIComponent(taskId), {
-        method: "PATCH",
-        body: JSON.stringify({ status })
-      }).catch(async (error) => {
-        showFeedback(error.message);
-        await loadTasks();
+      const state = {
+        card,
+        pointerId: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        lastX: event.clientX,
+        lastY: event.clientY,
+        armed: false,
+        active: false,
+        targetStatus: null,
+        scrollDirection: 0,
+        timerId: null
+      };
+      touchDragState = state;
+      state.timerId = window.setTimeout(() => {
+        if (touchDragState !== state) return;
+        state.armed = true;
+        state.restoreDraggable = card.draggable;
+        card.draggable = false;
+        card.classList.add("is-touch-armed");
+      }, 200);
+    });
+
+    function updateTouchDropTarget(state) {
+      const element = document.elementFromPoint(state.lastX, state.lastY);
+      const column = element?.closest(".kanban-column");
+      state.targetStatus = column?.dataset.status || null;
+      kanbanBoard.querySelectorAll(".kanban-column").forEach((item) => {
+        item.classList.toggle("is-drop-target", item === column);
       });
+    }
+
+    function finishTouchDrag(commit) {
+      const state = touchDragState;
+      if (!state) return;
+      window.clearTimeout(state.timerId);
+      if (touchAutoScrollId !== null) {
+        window.clearInterval(touchAutoScrollId);
+        touchAutoScrollId = null;
+      }
+      if (state.active && commit) updateTouchDropTarget(state);
+      state.card.classList.remove("is-touch-armed", "is-touch-dragging");
+      if (state.restoreDraggable !== undefined) {
+        state.card.draggable = state.restoreDraggable;
+      }
+      kanbanBoard.classList.remove("is-touch-dragging");
+      kanbanBoard.querySelectorAll(".kanban-column.is-drop-target").forEach((column) => {
+        column.classList.remove("is-drop-target");
+      });
+      if (state.card.hasPointerCapture(state.pointerId)) {
+        state.card.releasePointerCapture(state.pointerId);
+      }
+      if (state.ghost) {
+        state.ghost.classList.add("is-returning");
+        window.setTimeout(() => state.ghost.remove(), 150);
+      }
+      touchDragState = null;
+      if (state.active) {
+        suppressTaskClickUntil = Date.now() + 500;
+        if (commit && state.targetStatus) {
+          moveTaskToStatus(state.card.dataset.taskId, state.targetStatus, true);
+        }
+      }
+    }
+
+    kanbanBoard.addEventListener("pointermove", (event) => {
+      const state = touchDragState;
+      if (!state || event.pointerId !== state.pointerId) return;
+      state.lastX = event.clientX;
+      state.lastY = event.clientY;
+      const distance = Math.hypot(event.clientX - state.startX, event.clientY - state.startY);
+      if (!state.armed) {
+        if (distance > 20) {
+          window.clearTimeout(state.timerId);
+          touchDragState = null;
+        }
+        return;
+      }
+      if (!state.active && distance < 5) return;
+      if (!state.active) {
+        state.active = true;
+        state.card.classList.add("is-touch-dragging");
+        kanbanBoard.classList.add("is-touch-dragging");
+        const cardBounds = state.card.getBoundingClientRect();
+        state.ghost = state.card.cloneNode(true);
+        state.ghost.classList.add("touch-drag-ghost");
+        state.ghost.setAttribute("aria-hidden", "true");
+        state.ghost.draggable = false;
+        state.ghost.style.width = cardBounds.width + "px";
+        state.ghost.style.left = cardBounds.left + "px";
+        state.ghost.style.top = cardBounds.top + "px";
+        document.body.appendChild(state.ghost);
+        state.card.setPointerCapture(state.pointerId);
+      }
+      event.preventDefault();
+      state.ghost.style.transform = "translate3d(" + (event.clientX - state.startX) + "px, " + (event.clientY - state.startY) + "px, 0) scale(1.03)";
+      updateTouchDropTarget(state);
+
+      const bounds = kanbanBoard.getBoundingClientRect();
+      const direction = event.clientX < bounds.left + 48 ? -1 : event.clientX > bounds.right - 48 ? 1 : 0;
+      if (direction !== state.scrollDirection) {
+        if (touchAutoScrollId !== null) window.clearInterval(touchAutoScrollId);
+        state.scrollDirection = direction;
+        touchAutoScrollId = direction ? window.setInterval(() => {
+          if (touchDragState !== state) return;
+          kanbanBoard.scrollLeft += direction * 22;
+          updateTouchDropTarget(state);
+        }, 35) : null;
+      }
+    });
+
+    window.addEventListener("pointerup", (event) => {
+      if (event.pointerId === touchDragState?.pointerId) finishTouchDrag(true);
+    });
+    window.addEventListener("pointercancel", (event) => {
+      if (event.pointerId === touchDragState?.pointerId) finishTouchDrag(false);
     });
 
     function setTodayAsDefault() {
@@ -469,6 +609,8 @@
 
     function renderTaskDetails(task) {
       const isCompleted = task.status === "completed";
+      const hours = task.hours || [];
+      taskDialog.classList.toggle("has-hours", hours.length > 0);
       document.getElementById("task-dialog-title").textContent = task.name;
       document.getElementById("task-description").textContent = task.description || "Sem descrição.";
       const statusSelect = document.getElementById("task-status-select");
@@ -488,7 +630,6 @@
       document.getElementById("task-hours-count").textContent = task.hours_count + (task.hours_count === 1 ? " registro" : " registros");
       const hoursList = document.getElementById("hours-list");
       hoursList.replaceChildren();
-      const hours = task.hours || [];
       hours.forEach((hourEntry) => {
         const item = document.createElement("tr");
         addText(item, "td", "hours-date", formatDate(hourEntry.date));
@@ -523,6 +664,7 @@
 
     async function openTask(taskId) {
       activeTaskId = taskId;
+      taskDialog.classList.remove("has-hours");
       document.getElementById("hours-error").hidden = true;
       hoursForm.reset();
       setTodayAsDefault();
@@ -530,8 +672,10 @@
       document.getElementById("task-dialog-title").textContent = "Carregando tarefa...";
       try {
         const result = await apiRequest("/api/tasks/" + encodeURIComponent(taskId));
+        if (activeTaskId !== taskId) return;
         renderTaskDetails(result.task);
       } catch (error) {
+        if (activeTaskId !== taskId) return;
         document.getElementById("task-dialog-title").textContent = "Não foi possível abrir";
         document.getElementById("hours-error").textContent = error.message;
         document.getElementById("hours-error").hidden = false;
