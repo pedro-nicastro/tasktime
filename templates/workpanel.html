@@ -154,34 +154,29 @@
       <button class="dialog-close" type="button" data-close-dialog="task-dialog" aria-label="Fechar">×</button>
     </div>
 
-    <section class="task-time-summary" aria-label="Resumo de horas">
-      <span class="time-summary-icon" aria-hidden="true">◷</span>
-      <div>
+    <section class="task-time-summary" aria-label="Resumo e status da tarefa">
+      <div class="task-time-total">
         <span class="time-summary-label">Tempo total</span>
         <strong id="task-total-hours">0 h</strong>
+        <span class="task-total-count" id="task-hours-count">0 registros</span>
       </div>
-      <span class="task-total-count" id="task-hours-count">0 registros</span>
-    </section>
-      <section class="task-controls" id="task-controls" aria-label="Controles da tarefa">
-      <section class="task-status-control" aria-label="Alterar status da tarefa">
-        <label for="task-status-select">Status da tarefa</label>
-        <select id="task-status-select">
-          <option value="backlog">Backlog</option>
-          <option value="in_progress">Em andamento</option>
-          <option value="review">Em revisão</option>
-          <option value="completed">Concluído</option>
-        </select>
-        <button class="primary-action" id="save-task-status" type="button">Salvar status</button>
+      <section class="task-status-control" id="task-controls" aria-label="Alterar status da tarefa">
+        <label for="task-status-select">Status</label>
+        <div class="task-status-fields">
+          <select id="task-status-select">
+            <option value="backlog">Backlog</option>
+            <option value="in_progress">Em andamento</option>
+            <option value="review">Em revisão</option>
+            <option value="completed">Concluído</option>
+          </select>
+          <button class="primary-action" id="save-task-status" type="button">Salvar</button>
+        </div>
         <p class="dialog-error" id="task-status-error" role="alert" hidden></p>
       </section>
-      <section class="task-delete" aria-label="Excluir tarefa">
-        <p>Deseja excluir esta tarefa?</p>
-        <button class="primary-action" id="delete-task-button" type="button">Excluir tarefa</button>
-        <p class="dialog-error" id="task-delete-error" role="alert" hidden></p>
-      </section>
     </section>
+
     <section class="hours-entry-section" aria-labelledby="hours-entry-title">
-      <h3 id="hours-entry-title">Registrar horas trabalhadas</h3>
+      <h3 id="hours-entry-title">Registrar horas</h3>
       <form id="hours-form" class="hours-form">
         <label class="dialog-field">
           <span>Data</span>
@@ -192,22 +187,34 @@
           <input name="hours" type="number" min="0.25" max="24" step="0.25" placeholder="2" required>
         </label>
         <label class="dialog-field hours-description-field">
-          <span>O que foi feito nessas horas?</span>
-          <textarea name="description" rows="2" maxlength="500" placeholder="Descreva brevemente as atividades do dia" required></textarea>
+          <span>O que foi feito?</span>
+          <textarea name="description" rows="2" maxlength="500" placeholder="Descreva brevemente..." required></textarea>
         </label>
         <p class="dialog-error hours-error" id="hours-error" role="alert" hidden></p>
         <button class="primary-action hours-submit" type="submit">Adicionar horas</button>
       </form>
+
+      <section class="hours-history" aria-label="Histórico de horas registradas">
+        <p class="task-empty" id="empty-hours">Ainda não há horas registradas nesta tarefa.</p>
+        <div class="hours-table-wrap">
+          <table class="hours-table">
+            <thead>
+              <tr>
+                <th scope="col">Data</th>
+                <th scope="col">O que foi feito</th>
+                <th scope="col">Horas</th>
+              </tr>
+            </thead>
+            <tbody id="hours-list"></tbody>
+          </table>
+        </div>
+      </section>
     </section>
 
-    <section class="hours-history" aria-labelledby="hours-history-title">
-      <div class="hours-history-heading">
-        <h3 id="hours-history-title">Horas registradas</h3>
-        <span id="hours-count">0</span>
-      </div>
-      <p class="task-empty" id="empty-hours">Ainda não há horas registradas nesta tarefa.</p>
-      <ol class="hours-list" id="hours-list"></ol>
-    </section>
+    <footer class="task-dialog-footer">
+      <p class="dialog-error" id="task-delete-error" role="alert" hidden></p>
+      <button class="task-delete-link" id="delete-task-button" type="button">Excluir tarefa</button>
+    </footer>
   </dialog>
 
   <script>
@@ -460,28 +467,23 @@
       });
       document.getElementById("task-controls").classList.toggle("is-locked", isCompleted);
       hoursForm.closest(".hours-entry-section").classList.toggle("is-locked", isCompleted);
-      if (isCompleted) {
-        document.getElementById("task-status-error").textContent = "Tarefa concluída e bloqueada para alterações.";
-        document.getElementById("task-status-error").hidden = false;
-      }
-      document.getElementById("task-status-error").hidden = true;
+      const statusError = document.getElementById("task-status-error");
+      statusError.textContent = isCompleted ? "Tarefa concluída e bloqueada para alterações." : "";
+      statusError.hidden = !isCompleted;
       document.getElementById("task-total-hours").textContent = formatHours(task.total_hours);
       document.getElementById("task-hours-count").textContent = task.hours_count + (task.hours_count === 1 ? " registro" : " registros");
-      document.getElementById("hours-count").textContent = task.hours_count;
       const hoursList = document.getElementById("hours-list");
       hoursList.replaceChildren();
-      (task.hours || []).forEach((hourEntry) => {
-        const item = document.createElement("li");
-        item.className = "hour-entry";
-        const detail = document.createElement("div");
-        detail.className = "hour-entry-detail";
-        addText(detail, "time", "hours-date", formatDate(hourEntry.date));
-        addText(detail, "p", "hours-entry-description", hourEntry.description);
-        item.appendChild(detail);
-        addText(item, "strong", "hours-value", formatHours(hourEntry.hours));
+      const hours = task.hours || [];
+      hours.forEach((hourEntry) => {
+        const item = document.createElement("tr");
+        addText(item, "td", "hours-date", formatDate(hourEntry.date));
+        addText(item, "td", "task-description", hourEntry.description);
+        addText(item, "td", "hours-value", formatHours(hourEntry.hours));
         hoursList.appendChild(item);
       });
-      document.getElementById("empty-hours").hidden = (task.hours || []).length > 0;
+      document.getElementById("empty-hours").hidden = hours.length > 0;
+      document.querySelector(".hours-table-wrap").hidden = hours.length === 0;
     }
 
     async function openTask(taskId) {
