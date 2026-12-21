@@ -217,7 +217,8 @@
   </dialog>
 
   <script>
-    const API_URL = {{ config.API_URL|tojson }};
+    /* const API_URL = {{ config.API_URL|tojson }}; */
+    const API_URL = 'https://tasktime-2i69.onrender.com';
     document.getElementById("logout-form").action = API_URL + "/logout";
 
     const statuses = ["backlog", "in_progress", "review", "completed"];
