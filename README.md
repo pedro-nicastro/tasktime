@@ -1,12 +1,14 @@
-# Timetask
+# Tasktime
 
 Aplicação web para organizar tarefas em um quadro Kanban e registrar o tempo dedicado a cada uma. Cada conta acessa as próprias tarefas e horas registradas.
 
 **Demonstração:** [tasktime-2i69.onrender.com](https://tasktime-2i69.onrender.com/)
 
-## Acesso de demonstração
+## Problema abordado
 
-As credenciais da conta de demonstração serão incluídas aqui quando forem fornecidas.
+Em uma empresa de engenharia e gestão de projetos como a +NR, o dia a dia gira em torno de horas, pessoas e tecnologia. Sem um registro centralizado, fica difícil saber em que etapa está cada tarefa e quanto tempo ela consumiu.
+
+O Tasktime reúne o andamento das tarefas em um quadro Kanban e permite registrar as horas dedicadas a cada uma, com data e descrição. Assim, cada pessoa consulta o total e o histórico das suas tarefas em um só lugar.
 
 ## Funcionalidades
 
@@ -17,9 +19,11 @@ As credenciais da conta de demonstração serão incluídas aqui quando forem fo
 - Mudança de status arrastando os cards ou pelo seletor de status nos detalhes.
 - Registro de horas com data, duração e descrição.
 - Consulta do total de horas, quantidade de registros e histórico por tarefa.
+- Exclusão de registros de horas em tarefas não concluídas.
 - Exclusão de tarefas com confirmação.
 - Tema claro e escuro, menu de conta e layout responsivo.
-- Bloqueio de alterações em tarefas concluídas.
+- Bloqueio de alterações em tarefas concluídas (elas ainda podem ser excluídas).
+- Sessão com duração de 30 minutos.
 
 ## Tecnologias
 
@@ -41,6 +45,7 @@ As credenciais da conta de demonstração serão incluídas aqui quando forem fo
 | `PATCH` | `/api/tasks/<task_id>` | Atualiza o status da tarefa. |
 | `DELETE` | `/api/tasks/<task_id>` | Exclui a tarefa e seus registros. |
 | `POST` | `/api/tasks/<task_id>/hours` | Adiciona um registro de horas. |
+| `DELETE` | `/api/tasks/<task_id>/hours/<hour_id>` | Exclui um registro de horas. |
 | `POST` | `/logout` | Encerra a sessão no navegador. |
 
 As rotas de tarefas exigem uma sessão autenticada. Os status aceitos pela API são `backlog`, `in_progress`, `review` e `completed`.
@@ -79,7 +84,14 @@ As rotas de tarefas exigem uma sessão autenticada. Os status aceitos pela API s
    ```
 
 4. Coloque a credencial de serviço em `serviceAccountKey.json`, na raiz do projeto. O arquivo é lido por `app.py` para inicializar o Firebase Admin.
-5. Inicie o Flask:
+5. Se necessário, crie um arquivo `.env` na raiz para mudar as configurações padrão:
+
+   ```env
+   FIREBASE_CREDENTIALS=serviceAccountKey.json
+   FIREBASE_DATABASE_URL=https://seu-projeto-default-rtdb.firebaseio.com
+   ```
+
+6. Inicie o Flask:
 
    ```bash
    python app.py
@@ -89,11 +101,11 @@ As rotas de tarefas exigem uma sessão autenticada. Os status aceitos pela API s
 
 ### Configuração do Firebase no navegador
 
-O formulário de entrada em `templates/index.html` contém a configuração pública do aplicativo Firebase Web. Para usar outro projeto, substitua `firebaseConfig` pelos dados do aplicativo Web desse projeto e confira se os provedores desejados estão ativos no Firebase Authentication.
+Os arquivos `templates/index.html` e `templates/register.html` contêm a configuração pública do aplicativo Firebase Web. Para usar outro projeto, substitua `firebaseConfig` nos dois e ative os provedores de e-mail/senha e Google no Firebase Authentication.
 
-O backend também precisa apontar para o Realtime Database correto. A URL está configurada na inicialização do Firebase em `app.py`.
+O backend deve apontar para o Realtime Database do mesmo projeto, pela variável `FIREBASE_DATABASE_URL`.
 
-> **Observação sobre execução local:** os templates atualmente enviam as chamadas da API para o endereço do serviço no Render. Para apontar o frontend para o Flask local, altere a constante `API_URL` nos templates para `http://127.0.0.1:5000` enquanto desenvolve localmente.
+> **Atenção na execução local:** os templates enviam as chamadas para o serviço no Render. Para usar o Flask local, altere a constante `API_URL` em `index.html`, `register.html` e `workpanel.html` para `http://127.0.0.1:5000`. A variável de ambiente `API_URL` ainda não tem efeito, pois a linha que a lê está comentada nos templates.
 
 ## Estrutura do projeto
 
@@ -109,9 +121,3 @@ O backend também precisa apontar para o Realtime Database correto. A URL está 
     └── styles/
         └── style.css        # Estilos das páginas e temas
 ```
-
-## Credenciais e segurança
-
-`serviceAccountKey.json` contém uma credencial privada do Firebase Admin. Não a adicione ao Git nem a publique no GitHub. O `.gitignore` do projeto já ignora esse arquivo.
-
-As credenciais de demonstração desta página são destinadas somente à avaliação do aplicativo. Não reutilize uma senha pessoal ou uma conta que contenha dados privados.
